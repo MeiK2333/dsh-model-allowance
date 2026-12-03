@@ -58,10 +58,10 @@ their models stay switchable.
 2. Choose **Install** and enter:
 
    ```
-   dsh-model-allowance@1.1.1
+   dsh-model-allowance@1.2.0
    ```
 
-   Use the latest published version instead of `1.1.1` when a newer one
+   Use the latest published version instead of `1.2.0` when a newer one
    exists.
 3. Confirm the installation. If DSH reports **restart required**, restart
    DSH; otherwise refresh the page.
@@ -71,7 +71,7 @@ The npm installation is eligible for the Plugin Manager's **Update** action.
 ### Install from GitHub
 
 ```
-git+https://github.com/MeiK2333/dsh-model-allowance.git#v1.1.1
+git+https://github.com/MeiK2333/dsh-model-allowance.git#v1.2.0
 ```
 
 Git installations are not covered by the Plugin Manager's **Update** action;
