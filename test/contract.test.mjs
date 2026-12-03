@@ -171,6 +171,15 @@ test('the schedule and status result schemas accept the Host declarations', () =
   )
 })
 
+test('the promotions result schema accepts the Host declarations', () => {
+  const schema = descriptor('balance/promotions').result.create()
+  const zai = findAdapter('zai')
+  assert.ok(zai?.promotions?.length, 'the zai adapter declares no promotion')
+  assert.doesNotThrow(() => schema.parse({ provider: 'zai', promotions: zai.promotions }))
+  // A vendor without promotions answers null, and the schema must keep it.
+  assert.equal(schema.parse(null), null)
+})
+
 test('the provider list schema keeps the alias and model-route fields', () => {
   const list = descriptor('balance/list').result.create()
   const entry = {

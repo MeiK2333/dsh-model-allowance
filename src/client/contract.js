@@ -80,6 +80,26 @@ export function createBalanceContribution() {
       note: z.object({ zh: z.string().optional(), en: z.string().optional() }).optional(),
     })
     .nullable()
+  // A promotion is declared data like the schedule: a dated, model-scoped
+  // usage multiplier the browser evaluates against its own clock. Every field
+  // the Host declaration carries must be declared here or the wire strips it.
+  const promotionSchema = z.object({
+    models: z.array(z.string()),
+    chip: z.object({ zh: z.string().optional(), en: z.string().optional() }),
+    note: z.object({ zh: z.string().optional(), en: z.string().optional() }),
+    // A static declaration carries a date window; a live catalog read may
+    // carry a daily one (a night offer badges only at night), or none at all.
+    timezone: z.string().optional(),
+    from: z.string().optional(),
+    to: z.string().optional(),
+    daily: z.object({ from: z.string(), to: z.string() }).optional(),
+  })
+  const promotionsSchema = z
+    .object({
+      provider: z.string(),
+      promotions: z.array(promotionSchema),
+    })
+    .nullable()
   /** A strict codec carries the Zod factory the gateway validates with. */
   const strict = (schema, description, typeSymbol) => ({
     mode: 'strict',
@@ -225,6 +245,17 @@ export function createBalanceContribution() {
         invocation: { kind: 'direct' },
         parameters: [providerParameter],
         result: strict(scheduleSchema, 'The schedule, or null.', 'dsh-model-allowance#schedule'),
+      },
+      'balance/promotions': {
+        service: 'balanceController',
+        description: 'The model-scoped usage promotions for one provider, when it declares any.',
+        invocation: { kind: 'direct' },
+        parameters: [providerParameter],
+        result: strict(
+          promotionsSchema,
+          'The promotions, or null.',
+          'dsh-model-allowance#promotions',
+        ),
       },
     },
   }

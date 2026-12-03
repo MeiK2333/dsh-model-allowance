@@ -10,6 +10,7 @@ import { Service } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { BalanceService } from './lib/balance.js'
 import { describeError, logDebug } from './lib/debug.js'
+import { promotionExpired } from './lib/providers/promotions.js'
 import { holidayCoverage } from './lib/providers/schedule.js'
 import { findAdapter, KIND_AMOUNT, KIND_QUOTA, PROVIDER_ADAPTERS } from './lib/providers.js'
 import { BalanceController } from './lib/remote.js'
@@ -37,6 +38,12 @@ function activeKey(provider, model) {
 function modelOf(model) {
   return typeof model === 'string' && model !== '' ? model : undefined
 }
+
+/** How long a successful live promotions read is reused: offers change rarely. */
+const PROMOTIONS_TTL_MS = 60 * 60 * 1000
+
+/** How long a failed live promotions read is remembered before trying again. */
+const PROMOTIONS_FAILURE_TTL_MS = 5 * 60 * 1000
 
 /**
  * The resolved plugin configuration.
@@ -91,6 +98,14 @@ class ModelAllowanceService extends Service {
      * @type {Map<string, {provider: string, model: string | undefined, count: number, until: number}>}
      */
     this.active = new Map()
+
+    /**
+     * Live promotions reads, keyed by route: the last outcome and when it
+     * landed. A success is reused for an hour; a failure is remembered briefly
+     * so a catalog outage costs one request per backoff, not one per open.
+     * @type {Map<string, {at: number, ok: boolean, value?: readonly object[]}>}
+     */
+    this.promotionReads = new Map()
 
     /**
      * Platform status readings. Every source is a public page, so this half
@@ -234,6 +249,49 @@ class ModelAllowanceService extends Service {
   }
 
   /**
+   * The model-scoped usage promotions a vendor has, when it has any.
+   *
+   * A static declaration is returned as-is: the browser decides which date
+   * windows its own clock falls inside, so a badge appears and disappears
+   * without another round trip. A live source (a public catalog) is read on
+   * a slow cache and returned without a window — its badge is its own truth.
+   * Either way a promotion never changes a balance reading: the allowance is
+   * the same; what it buys on the covered models is what differs.
+   *
+   * @param {string} provider Provider route.
+   * @returns {Promise<object | null>} The promotions, or null when there are none.
+   */
+  async promotions(provider) {
+    const adapter = findAdapter(provider)
+    if (adapter === undefined) return null
+    if (adapter.promotions !== undefined) {
+      return { provider, promotions: adapter.promotions }
+    }
+    if (typeof adapter.readPromotions !== 'function') return null
+    const now = Date.now()
+    const cached = this.promotionReads.get(provider)
+    const ttl = cached?.ok === true ? PROMOTIONS_TTL_MS : PROMOTIONS_FAILURE_TTL_MS
+    if (cached !== undefined && now - cached.at < ttl) {
+      return cached.ok === true && cached.value.length > 0
+        ? { provider, promotions: cached.value }
+        : null
+    }
+    try {
+      const value = await adapter.readPromotions({
+        signal: AbortSignal.timeout(this.config.requestTimeoutMs),
+      })
+      this.promotionReads.set(provider, { at: now, ok: true, value })
+      return value.length > 0 ? { provider, promotions: value } : null
+    } catch (error) {
+      this.promotionReads.set(provider, { at: now, ok: false })
+      if (this.config.debug === true) {
+        await logDebug(`promotions route=${provider} failed: ${describeError(error)}`)
+      }
+      return null
+    }
+  }
+
+  /**
    * The provider a session with no model selection would use.
    *
    * A session that has not taken a turn yet carries no `modelSelection`
@@ -317,6 +375,17 @@ class ModelAllowanceService extends Service {
           `[model-allowance] ${adapter.id} holiday data ends in ${String(coverage.to)}; ` +
             `extend it for ${String(thisYear)}`,
         )
+      }
+      // A promotion is a dated event: once its last day has passed in the
+      // vendor's own zone, the declaration is dead weight. The browser already
+      // stops showing it; this warns the maintainer to remove it.
+      for (const promotion of adapter.promotions ?? []) {
+        if (promotion.to !== undefined && promotionExpired(promotion, Date.now())) {
+          console.warn(
+            `[model-allowance] ${adapter.id} promotion for ${promotion.models.join(', ')} ` +
+              `ended ${promotion.to}; remove the declaration`,
+          )
+        }
       }
     }
 

@@ -1502,6 +1502,357 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
   }
 }
 
+// --- A running promotion is only a badge on its model's row ----------------
+// The card's whole statement of the event is a small ×2 badge in the switch
+// menu; hovering the badge reads the vendor's one-line announcement. No
+// panel block, no countdown, no link. Once the vendor's last day ends, the
+// badge disappears on the card's own clock.
+{
+  const promoDeclaration = {
+    models: ['GLM-5.3-Flash'],
+    chip: { zh: '×2', en: '×2' },
+    timezone: 'Asia/Shanghai',
+    from: '2026-11-24',
+    to: '2026-12-24',
+    note: {
+      zh: '11月24日至12月24日，GLM-5.3-Flash 限时双倍用量。',
+      en: 'Nov 24 – Dec 24: limited-time double usage for GLM-5.3-Flash.',
+    },
+  }
+  let promoSlot
+  const promoCtx = {
+    effect: (fn) => fn(),
+    locale: ctx.locale,
+    remote: { $mount: async () => () => {}, $stream: undefined },
+    get: (key) =>
+      key === 'remote.balance'
+        ? {
+            balance: async (route) => ({
+              ok: true,
+              value: {
+                provider: route,
+                status: 'ready',
+                kind: 'quota',
+                percent: 80,
+                updatedAt: Date.now(),
+              },
+            }),
+            refresh: async (route) => ({
+              ok: true,
+              value: { provider: route, status: 'ready', kind: 'quota', percent: 80 },
+            }),
+            list: async () => ({ ok: true, value: [] }),
+            status: async (route) => ({
+              ok: true,
+              value: { provider: route, state: 'operational' },
+            }),
+            schedule: async () => ({ ok: true, value: null }),
+            promotions: async (route) => ({
+              ok: true,
+              value: { provider: route, promotions: [promoDeclaration] },
+            }),
+            defaultProvider: async () => ({ ok: true, value: { provider: 'zai' } }),
+          }
+        : key === 'remote.session'
+          ? {
+              selectModel: async () => ({ ok: true }),
+              modelCatalog: async () => ({
+                ok: true,
+                value: {
+                  groups: [
+                    {
+                      id: 'zai',
+                      models: [
+                        { id: 'glm-5.3-flash', name: 'GLM-5.3-Flash' },
+                        { id: 'glm-5.3-air', name: 'GLM-5.3-Air' },
+                      ],
+                    },
+                  ],
+                },
+              }),
+            }
+          : undefined,
+    slots: {
+      inject: (_key, callback) => callback(),
+      register: (options, Component) => {
+        if (options.name === 'conversation.input.right') promoSlot = { options, Component }
+        return () => {}
+      },
+    },
+  }
+  plugin.apply(promoCtx)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  hookState = []
+  hookCursor = 0
+  const promoProjection = {
+    lastUsed: { provider: 'zai', model: 'glm-5.3-flash' },
+    next: null,
+  }
+  const renderPromo = () => {
+    hookCursor = 0
+    return render(
+      promoSlot.Component({
+        useProjection: (key) => (key === 'modelSelection' ? promoProjection : undefined),
+        sessionId: 'session-1',
+      }),
+    )
+  }
+  /** Expand function components once, so hooks run a single time. */
+  const expand = (node) => {
+    if (node === null || node === undefined || typeof node !== 'object') return node
+    if (Array.isArray(node)) return node.map(expand)
+    if (typeof node.type === 'function') {
+      return expand(node.type({ ...node.props, children: node.children }))
+    }
+    return { ...node, children: (node.children ?? []).map(expand) }
+  }
+  /** Collect every node of one kind in a rendered tree. */
+  const nodesIn = (node, kind, out = []) => {
+    if (node === null || node === undefined || typeof node !== 'object') return out
+    if (Array.isArray(node)) {
+      for (const child of node) nodesIn(child, kind, out)
+      return out
+    }
+    if (node.type === kind) out.push(node)
+    for (const child of node.children ?? []) nodesIn(child, kind, out)
+    return out
+  }
+  const promoTree = () => {
+    hookCursor = 0
+    return expand(
+      promoSlot.Component({
+        useProjection: (key) => (key === 'modelSelection' ? promoProjection : undefined),
+        sessionId: 'session-1',
+      }),
+    )
+  }
+  const realNow = Date.now
+  try {
+    // Dec 3, 15:00 Beijing: inside the window.
+    Date.now = () => Date.parse('2026-12-03T07:00:00Z')
+    renderPromo()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    hookState[2] = true
+    renderPromo()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const promoCard = renderPromo()
+    // The panel states nothing about the promotion: no block of its own.
+    if (promoCard.includes('class="dsh-model-allowance-promo"')) {
+      throw new Error('the panel should carry no promotion block')
+    }
+    if (promoCard.includes('限时双倍用量')) {
+      throw new Error('the panel should not write the announcement out')
+    }
+
+    // The model menu marks only the covered model.
+    const switchButton = nodesIn(promoTree(), 'button').find(
+      (button) =>
+        button.props.className === 'dsh-model-allowance-icon-button' &&
+        button.props['aria-haspopup'] === 'menu',
+    )
+    if (!switchButton) throw new Error('the model switch button was not rendered')
+    switchButton.props.onClick()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    promoTree()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const menuTree = promoTree()
+    const menuCard = render(menuTree)
+    const menuHtml = menuCard.slice(menuCard.indexOf('class="dsh-model-allowance-model-menu"'))
+    if (menuHtml.split('class="dsh-model-allowance-promo-chip"').length - 1 !== 1) {
+      throw new Error('the menu should mark exactly the covered model with a badge')
+    }
+    if (!menuHtml.includes('×2')) throw new Error('the badge should read ×2')
+
+    // Hovering the badge reads the announcement; leaving closes the tip.
+    const wrap = nodesIn(menuTree, 'span').find(
+      (node) => node.props.className === 'dsh-model-allowance-model-wrap',
+    )
+    const chip = nodesIn(menuTree, 'span').find(
+      (node) => node.props.className === 'dsh-model-allowance-promo-chip',
+    )
+    if (!wrap || !chip) throw new Error('the badge or its wrap was not rendered')
+    wrap.props.ref.current = {
+      getBoundingClientRect: () => ({ top: 0, bottom: 26, right: 100 }),
+    }
+    chip.props.onMouseEnter({
+      currentTarget: { getBoundingClientRect: () => ({ top: 4, bottom: 20, right: 90 }) },
+      target: null,
+    })
+    const tippedCard = render(promoTree())
+    if (!tippedCard.includes('class="dsh-model-allowance-promo-tip"')) {
+      throw new Error('hovering the badge did not open the tip')
+    }
+    if (!tippedCard.includes('11月24日至12月24日，GLM-5.3-Flash 限时双倍用量。')) {
+      throw new Error('the tip does not read the announcement')
+    }
+    chip.props.onMouseLeave()
+    if (render(promoTree()).includes('class="dsh-model-allowance-promo-tip"')) {
+      throw new Error('leaving the badge did not close the tip')
+    }
+
+    // Once the vendor's last day ends, the badge disappears on the card's
+    // own clock, with no new request.
+    Date.now = () => Date.parse('2026-12-25T00:00:00Z')
+    renderPromo()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const expiredCard = renderPromo()
+    if (expiredCard.includes('class="dsh-model-allowance-promo-chip"')) {
+      throw new Error('an ended promotion should leave the model menu')
+    }
+    console.log('promotions: a badge on the covered row, a one-line tip, and a quiet expiry')
+  } finally {
+    Date.now = realNow
+  }
+}
+
+// --- A live catalog badge states a multiplier and keeps its hours -----------
+// Qwen's public catalog sends a discount label and the hours it runs. The
+// badge shows the derived multiplier, and only inside the daily window: at
+// Beijing noon the night offer's badge is absent, at 23:00 it is there.
+{
+  const livePromotion = {
+    models: ['qwen3.8-flash'],
+    chip: { zh: '×2.5', en: '×2.5' },
+    note: {
+      zh: '每晚 22:00 - 次日 08:00 期间调用模型，Credits 消耗低至 4 折。',
+      en: '每晚 22:00 - 次日 08:00 期间调用模型，Credits 消耗低至 4 折。',
+    },
+    timezone: 'Asia/Shanghai',
+    daily: { from: '22:00', to: '08:00' },
+  }
+  let liveSlot
+  const liveCtx = {
+    effect: (fn) => fn(),
+    locale: ctx.locale,
+    remote: { $mount: async () => () => {}, $stream: undefined },
+    get: (key) =>
+      key === 'remote.balance'
+        ? {
+            balance: async (route) => ({
+              ok: true,
+              value: { provider: route, status: 'ready', kind: 'quota', percent: 80 },
+            }),
+            refresh: async (route) => ({
+              ok: true,
+              value: { provider: route, status: 'ready', kind: 'quota', percent: 80 },
+            }),
+            list: async () => ({ ok: true, value: [] }),
+            status: async (route) => ({
+              ok: true,
+              value: { provider: route, state: 'operational' },
+            }),
+            schedule: async () => ({ ok: true, value: null }),
+            promotions: async (route) => ({
+              ok: true,
+              value: { provider: route, promotions: [livePromotion] },
+            }),
+            defaultProvider: async () => ({ ok: true, value: { provider: 'qwen-token-plan-cn' } }),
+          }
+        : key === 'remote.session'
+          ? {
+              selectModel: async () => ({ ok: true }),
+              modelCatalog: async () => ({
+                ok: true,
+                value: {
+                  groups: [
+                    {
+                      id: 'qwen-token-plan-cn',
+                      models: [
+                        { id: 'qwen3.8-flash', name: 'Qwen3.8-Flash' },
+                        { id: 'qwen4-max', name: 'Qwen4-Max' },
+                      ],
+                    },
+                  ],
+                },
+              }),
+            }
+          : undefined,
+    slots: {
+      inject: (_key, callback) => callback(),
+      register: (options, Component) => {
+        if (options.name === 'conversation.input.right') liveSlot = { options, Component }
+        return () => {}
+      },
+    },
+  }
+  plugin.apply(liveCtx)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  hookState = []
+  hookCursor = 0
+  const liveProjection = {
+    lastUsed: { provider: 'qwen-token-plan-cn', model: 'qwen3.8-flash' },
+    next: null,
+  }
+  const liveTree = () => {
+    hookCursor = 0
+    const expand = (node) => {
+      if (node === null || node === undefined || typeof node !== 'object') return node
+      if (Array.isArray(node)) return node.map(expand)
+      if (typeof node.type === 'function') {
+        return expand(node.type({ ...node.props, children: node.children }))
+      }
+      return { ...node, children: (node.children ?? []).map(expand) }
+    }
+    return expand(
+      liveSlot.Component({
+        useProjection: (key) => (key === 'modelSelection' ? liveProjection : undefined),
+        sessionId: 'session-1',
+      }),
+    )
+  }
+  const realNow = Date.now
+  try {
+    // 23:00 Beijing: inside the night window.
+    Date.now = () => Date.parse('2026-12-03T15:00:00Z')
+    hookState[2] = true
+    liveTree()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const switchButton = (() => {
+      const buttons = []
+      const walk = (node) => {
+        if (node === null || node === undefined || typeof node !== 'object') return
+        if (Array.isArray(node)) {
+          for (const child of node) walk(child)
+          return
+        }
+        if (node.type === 'button') buttons.push(node)
+        for (const child of node.children ?? []) walk(child)
+      }
+      walk(liveTree())
+      return buttons.find(
+        (button) =>
+          button.props.className === 'dsh-model-allowance-icon-button' &&
+          button.props['aria-haspopup'] === 'menu',
+      )
+    })()
+    if (!switchButton) throw new Error('the model switch button was not rendered')
+    switchButton.props.onClick()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    liveTree()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const liveCard = render(liveTree())
+    const liveMenu = liveCard.slice(liveCard.indexOf('class="dsh-model-allowance-model-menu"'))
+    if (!liveMenu.includes('×2.5')) {
+      throw new Error('the derived multiplier did not reach the menu')
+    }
+    if (liveMenu.split('class="dsh-model-allowance-promo-chip"').length - 1 !== 1) {
+      throw new Error('only the covered model should carry the live badge')
+    }
+
+    // Beijing noon: the same offer's badge must be absent outside its hours.
+    Date.now = () => Date.parse('2026-12-03T04:00:00Z')
+    liveTree()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const noonCard = render(liveTree())
+    if (noonCard.includes('class="dsh-model-allowance-promo-chip"')) {
+      throw new Error('a night offer should not badge at noon')
+    }
+    console.log('promotions: a live badge states the multiplier and keeps its night hours')
+  } finally {
+    Date.now = realNow
+  }
+}
+
 // --- The settings page shows a stored credential ----------------------------
 {
   const sectionEntry = registeredSlots.find((entry) => entry.options.name === 'settings.section')

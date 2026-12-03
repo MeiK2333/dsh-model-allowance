@@ -8,6 +8,12 @@ conversation model.
 The card also switches the session: the button next to the console link
 lists the provider's models and moves the conversation to the one you pick.
 
+A model covered by a running usage promotion carries a small multiplier
+badge in that list; hovering the badge reads the vendor's one-line
+announcement. Offers show only while they run — a night offer badges only
+at night. Zhipu's offers are declared with the plugin; Qwen Token Plan's
+are read live from its public model catalog, no credential needed.
+
 ## Usage
 
 ![Usage demo](docs/screenshots/demo.gif)

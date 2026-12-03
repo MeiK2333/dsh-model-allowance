@@ -73,7 +73,7 @@ function zoneFormatter(timeZone) {
  * @returns {{year: number, month: number, day: number, hour: number, minute: number, second: number, weekday: number}}
  *   The zone's calendar and clock at that instant.
  */
-function zoneParts(ms, timeZone) {
+export function zoneParts(ms, timeZone) {
   const parts = zoneFormatter(timeZone).formatToParts(new Date(ms))
   const value = (type) => parts.find((part) => part.type === type)?.value ?? ''
   return {

@@ -126,8 +126,12 @@ const STYLES = [
   // through the model names. A solid layer keeps the list readable wherever
   // it opens.
   '.dsh-model-allowance-model-wrap{position:relative;display:inline-flex}',
+  // The list sizes itself to its content: a model name is always shown in
+  // full, and the menu widens to fit it rather than truncating. Only the
+  // viewport caps the width; a long list still scrolls vertically.
   '.dsh-model-allowance-model-menu{position:absolute;bottom:calc(100% + 4px);right:0;z-index:30;',
-  'min-width:180px;max-width:260px;max-height:240px;overflow-y:auto;padding:4px;border:0;',
+  'width:max-content;min-width:180px;max-width:calc(100vw - 24px);',
+  'max-height:240px;overflow-y:auto;padding:4px;border:0;',
   'border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-2);',
   'box-shadow:var(--dsw-elevation-prominent)}',
   '.dsh-model-allowance-model-item{display:flex;align-items:center;justify-content:space-between;',
@@ -138,7 +142,7 @@ const STYLES = [
   // would give the chip a second meaning it does not have.
   '.dsh-model-allowance-model-item[data-current="true"]{color:var(--dsw-alias-label-secondary)}',
   '.dsh-model-allowance-model-item[disabled]{opacity:.6;cursor:default}',
-  '.dsh-model-allowance-model-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  '.dsh-model-allowance-model-name{white-space:nowrap}',
   // The trailing side of a model row carries its state label and, for a
   // model with reasoning efforts, the arrow that says a flyout waits to
   // the right.
@@ -164,6 +168,25 @@ const STYLES = [
   // The trailing label names the state of one model: the one in use, or the
   // one being switched to.
   '.dsh-model-allowance-model-note{flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px}',
+  // A running promotion marks its model with a small multiplier badge beside
+  // the name — the card's only statement of the event. The business hue says
+  // "offer" without borrowing the success green the allowance bars speak;
+  // the badge paints its own colour, so the dimmed current row still shows it.
+  '.dsh-model-allowance-promo-chip{display:inline-flex;align-items:center;flex:none;',
+  'padding:0 5px;border-radius:999px;height:16px;font-size:10px;font-weight:600;line-height:1;',
+  'color:var(--dsw-alias-state-business-primary);',
+  'background:color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent)}',
+  // The auto margin belongs to the menu row: it keeps name and badge together
+  // at the left while the state label stays at the right edge.
+  '.dsh-model-allowance-model-item .dsh-model-allowance-promo-chip{margin-right:auto}',
+  // The badge's hover tip reads the vendor's one-line announcement on the
+  // card's shared tooltip surface. A sibling of the scrolling menu, so
+  // nothing clips it; pointer-events:none keeps it a pure hint.
+  '.dsh-model-allowance-promo-tip{position:absolute;z-index:32;width:max-content;',
+  'max-width:240px;padding:6px 8px;border:0;border-radius:var(--dsw-radius-sm);',
+  'background:var(--dsw-alias-tooltip-bg);box-shadow:var(--dsw-elevation-prominent);',
+  'font-size:11px;line-height:1.5;color:var(--dsw-static-neutral-bluish-00);',
+  'pointer-events:none;white-space:normal;text-align:left}',
   // A message covers the whole list: it loads, it is empty, or the switch
   // failed and says why.
   '.dsh-model-allowance-model-message{padding:4px 6px;color:var(--dsw-alias-label-secondary);',

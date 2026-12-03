@@ -106,6 +106,11 @@ export function BalanceBadge(props) {
   const [stripWidth, setStripWidth] = React.useState(0)
   const stripRef = React.useRef(null)
 
+  // The model-scoped usage promotions the vendor declares, when it publishes
+  // any. Declared after the strip's measured width so the hook slots the
+  // verification harness addresses keep their indices.
+  const [promotions, setPromotions] = React.useState(null)
+
   // The Host's provider directory, the installation's default provider,
   // and the helpers that name and match a route from directory metadata.
   const { available, defaultProvider, entryOf, nameOf } = useProviderDirectory(selected)
@@ -166,23 +171,26 @@ export function BalanceBadge(props) {
     }
   }, [activeProvider])
 
-  // The pricing schedule is static data: read it as soon as the provider
-  // is known so the card opens with it, and let the card's own clock drive
-  // the countdown from then on.
+  // The pricing schedule and the usage promotions are static data: read them
+  // as soon as the provider is known so the card opens with them, and let the
+  // card's own clock decide what still runs. Each reads on its own, so a
+  // transport failure in one never skips the other; an older Host without a
+  // method simply keeps that half absent.
   React.useEffect(() => {
     if (!activeProvider) return undefined
     let cancelled = false
-    ;(async () => {
+    const readDeclaration = async (method, apply, label) => {
       try {
         const api = await getBalanceApi()
-        if (!api || typeof api.schedule !== 'function') return
-        const result = await api.schedule(activeProvider)
-        if (cancelled || !result.ok) return
-        setSchedule(result.value)
+        if (!api || typeof api[method] !== 'function') return
+        const result = await api[method](activeProvider)
+        if (!cancelled && result.ok) apply(result.value)
       } catch (error) {
-        console.error('[model-allowance] reading the pricing schedule failed', { error })
+        console.error(`[model-allowance] reading the ${label} failed`, { error })
       }
-    })()
+    }
+    void readDeclaration('schedule', setSchedule, 'pricing schedule')
+    void readDeclaration('promotions', setPromotions, 'usage promotions')
     return () => {
       cancelled = true
     }
@@ -357,6 +365,7 @@ export function BalanceBadge(props) {
           activeProvider,
           available,
           schedule,
+          promotions,
           currentStatus,
           serviceState,
           refresh,

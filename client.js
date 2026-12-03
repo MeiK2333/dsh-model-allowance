@@ -42,14 +42,14 @@ __export(index_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_react9 = require("react");
+var import_react10 = require("react");
 
 // src/client/badge.js
 var React6 = __toESM(require("react"), 1);
-var import_react7 = require("react");
+var import_react8 = require("react");
 
 // src/client/components/balance-panel.js
-var import_react6 = require("react");
+var import_react7 = require("react");
 
 // src/client/format.js
 var CURRENCY_SYMBOLS = {
@@ -616,6 +616,9 @@ function statusLabel(state, t) {
   return key === void 0 ? t("status.unknown") : t(key);
 }
 
+// src/client/promotions.js
+var import_react3 = require("react");
+
 // src/client/schedule.js
 var import_react2 = require("react");
 function formatCountdown(ms) {
@@ -810,6 +813,57 @@ function scheduleView(schedule, now, t) {
   );
 }
 
+// src/client/promotions.js
+var pad22 = (value) => String(value).padStart(2, "0");
+function wallMinutes2(time) {
+  const [hour, minute] = time.split(":").map(Number);
+  return hour * 60 + minute;
+}
+function promotionActive(promotion, now) {
+  if (promotion.timezone === void 0) return true;
+  const parts = zoneParts(now, promotion.timezone);
+  if (promotion.from !== void 0 && promotion.to !== void 0) {
+    const date = `${String(parts.year)}-${pad22(parts.month)}-${pad22(parts.day)}`;
+    if (date < promotion.from || date > promotion.to) return false;
+  }
+  if (promotion.daily !== void 0) {
+    const minutes = parts.hour * 60 + parts.minute;
+    const from = wallMinutes2(promotion.daily.from);
+    const to = wallMinutes2(promotion.daily.to);
+    const inside = from <= to ? minutes >= from && minutes < to : minutes >= from || minutes < to;
+    if (!inside) return false;
+  }
+  return true;
+}
+function promotionChip(promotion) {
+  const language = activeLanguage();
+  return promotion.chip?.[language] ?? promotion.chip?.en ?? promotion.chip?.zh;
+}
+function promotionForModel(promotions, modelId) {
+  if (!Array.isArray(promotions) || typeof modelId !== "string" || modelId === "") return void 0;
+  const wanted = modelId.toLowerCase();
+  return promotions.find(
+    (promotion) => promotion.models.some((model) => model.toLowerCase() === wanted)
+  );
+}
+function promotionNote(promotion) {
+  const language = activeLanguage();
+  return promotion.note?.[language] ?? promotion.note?.en ?? promotion.note?.zh;
+}
+function promoTipView(promotion, position) {
+  const note = promotionNote(promotion);
+  if (note === void 0) return null;
+  return (0, import_react3.createElement)(
+    "div",
+    {
+      className: "dsh-model-allowance-promo-tip",
+      role: "tooltip",
+      style: { bottom: `${String(position.bottom)}px`, right: `${String(position.right)}px` }
+    },
+    note
+  );
+}
+
 // src/client/windows.js
 function windowTitle(window, t) {
   const label = window.label?.[activeLanguage()] ?? window.label?.en ?? window.label?.zh;
@@ -868,7 +922,7 @@ function barTone(percent) {
 }
 
 // src/client/components/effort-flyout.js
-var import_react3 = require("react");
+var import_react4 = require("react");
 
 // src/client/models.js
 function providerGroup(catalog, provider) {
@@ -921,7 +975,7 @@ function EffortFlyout({
   keepEffortFlyout,
   scheduleEffortFlyoutClose
 }) {
-  return (0, import_react3.createElement)(
+  return (0, import_react4.createElement)(
     "div",
     {
       className: "dsh-model-allowance-effort-menu",
@@ -935,7 +989,7 @@ function EffortFlyout({
     },
     ...effortChoices(hoverModel.model).map((effort) => {
       const isCurrentEffort = hoverModel.model.id === currentModel && effort.id === selectedEffort;
-      return (0, import_react3.createElement)(
+      return (0, import_react4.createElement)(
         "button",
         {
           type: "button",
@@ -950,19 +1004,19 @@ function EffortFlyout({
             void switchToModel(hoverModel.model, effort.id);
           }
         },
-        (0, import_react3.createElement)(
+        (0, import_react4.createElement)(
           "span",
           { className: "dsh-model-allowance-model-name" },
           effort.providerDefault ? t("model.effortDefault") : effort.name
         ),
-        effort.isDefault && !isCurrentEffort ? (0, import_react3.createElement)("span", { className: "dsh-model-allowance-model-note" }, t("model.effortDefault")) : null
+        effort.isDefault && !isCurrentEffort ? (0, import_react4.createElement)("span", { className: "dsh-model-allowance-model-note" }, t("model.effortDefault")) : null
       );
     })
   );
 }
 
 // src/client/components/model-menu.js
-var import_react4 = require("react");
+var import_react5 = require("react");
 function ModelMenu({
   t,
   models,
@@ -973,18 +1027,21 @@ function ModelMenu({
   switchToModel,
   modelWrapRef,
   showEffortFlyout,
-  scheduleEffortFlyoutClose
+  scheduleEffortFlyoutClose,
+  promotions,
+  showPromoTip,
+  hidePromoTip
 }) {
-  return (0, import_react4.createElement)(
+  return (0, import_react5.createElement)(
     "div",
     {
       className: "dsh-model-allowance-model-menu",
       role: "menu",
       "aria-label": t("model.title")
     },
-    state === "loading" ? (0, import_react4.createElement)("div", { className: "dsh-model-allowance-model-message" }, t("model.loading")) : null,
-    state === "empty" ? (0, import_react4.createElement)("div", { className: "dsh-model-allowance-model-message" }, t("model.empty")) : null,
-    state === "error" ? (0, import_react4.createElement)(
+    state === "loading" ? (0, import_react5.createElement)("div", { className: "dsh-model-allowance-model-message" }, t("model.loading")) : null,
+    state === "empty" ? (0, import_react5.createElement)("div", { className: "dsh-model-allowance-model-message" }, t("model.empty")) : null,
+    state === "error" ? (0, import_react5.createElement)(
       "div",
       {
         className: "dsh-model-allowance-model-message",
@@ -996,7 +1053,9 @@ function ModelMenu({
       const isCurrent = model.id === currentModel;
       const efforts = effortChoices(model);
       const defaultEffortId = efforts?.find((effort) => effort.isDefault)?.id;
-      return (0, import_react4.createElement)(
+      const promotion = promotionForModel(promotions, model.id);
+      const chip = promotion === void 0 ? void 0 : promotionChip(promotion);
+      return (0, import_react5.createElement)(
         "button",
         {
           type: "button",
@@ -1013,6 +1072,7 @@ function ModelMenu({
           },
           ...efforts === null ? {} : {
             onMouseEnter: (event) => {
+              if (event.target?.closest?.(".dsh-model-allowance-promo-chip")) return;
               const wrap = modelWrapRef.current;
               if (!wrap) return;
               const top = event.currentTarget.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
@@ -1023,12 +1083,30 @@ function ModelMenu({
             }
           }
         },
-        (0, import_react4.createElement)("span", { className: "dsh-model-allowance-model-name" }, model.name ?? model.id),
-        (0, import_react4.createElement)(
+        (0, import_react5.createElement)("span", { className: "dsh-model-allowance-model-name" }, model.name ?? model.id),
+        promotion === void 0 || chip === void 0 || chip === "" ? null : (0, import_react5.createElement)(
+          "span",
+          {
+            className: "dsh-model-allowance-promo-chip",
+            // A bare span is role=generic, which ARIA forbids naming;
+            // img lets the announcement reach assistive tech.
+            role: "img",
+            "aria-label": promotionNote(promotion),
+            onMouseEnter: (event) => {
+              scheduleEffortFlyoutClose(model.id);
+              showPromoTip?.(model, event);
+            },
+            onMouseLeave: () => {
+              hidePromoTip?.();
+            }
+          },
+          chip
+        ),
+        (0, import_react5.createElement)(
           "span",
           { className: "dsh-model-allowance-model-side" },
-          switchingModel === model.id ? (0, import_react4.createElement)("span", { className: "dsh-model-allowance-model-note" }, t("model.switching")) : isCurrent ? (0, import_react4.createElement)("span", { className: "dsh-model-allowance-model-note" }, t("model.current")) : null,
-          efforts === null ? null : (0, import_react4.createElement)(
+          switchingModel === model.id ? (0, import_react5.createElement)("span", { className: "dsh-model-allowance-model-note" }, t("model.switching")) : isCurrent ? (0, import_react5.createElement)("span", { className: "dsh-model-allowance-model-note" }, t("model.current")) : null,
+          efforts === null ? null : (0, import_react5.createElement)(
             "span",
             {
               className: "dsh-model-allowance-model-arrow",
@@ -1040,7 +1118,7 @@ function ModelMenu({
       );
     }),
     // A failed switch keeps the list open and says why.
-    modelError && state !== "error" ? (0, import_react4.createElement)(
+    modelError && state !== "error" ? (0, import_react5.createElement)(
       "div",
       {
         className: "dsh-model-allowance-model-message",
@@ -1053,7 +1131,7 @@ function ModelMenu({
 
 // src/client/components/provider-strip.js
 var React2 = __toESM(require("react"), 1);
-var import_react5 = require("react");
+var import_react6 = require("react");
 
 // src/client/hooks/use-provider-directory.js
 var React = __toESM(require("react"), 1);
@@ -1211,7 +1289,7 @@ function ProviderStrip({
     const mark = markFor(entry.route);
     const name = nameOf(entry.route);
     const active = entryCovers(entry, activeProvider);
-    return (0, import_react5.createElement)(
+    return (0, import_react6.createElement)(
       "button",
       {
         type: "button",
@@ -1240,10 +1318,10 @@ function ProviderStrip({
     event.preventDefault();
     tabs[next]?.focus();
   };
-  return (0, import_react5.createElement)(
+  return (0, import_react6.createElement)(
     "div",
     { className: "dsh-model-allowance-switcher-wrap" },
-    (0, import_react5.createElement)(
+    (0, import_react6.createElement)(
       "div",
       {
         ref: stripRef,
@@ -1253,7 +1331,7 @@ function ProviderStrip({
         onKeyDown: onTabKeyDown
       },
       ...shown.map(markButton),
-      overflow.length > 0 ? (0, import_react5.createElement)(
+      overflow.length > 0 ? (0, import_react6.createElement)(
         "button",
         {
           type: "button",
@@ -1267,11 +1345,11 @@ function ProviderStrip({
         "\u22EF"
       ) : null
     ),
-    menuOpen && overflow.length > 0 ? (0, import_react5.createElement)(
+    menuOpen && overflow.length > 0 ? (0, import_react6.createElement)(
       "div",
       { className: "dsh-model-allowance-menu", role: "menu" },
       ...overflow.map(
-        (entry) => (0, import_react5.createElement)(
+        (entry) => (0, import_react6.createElement)(
           "button",
           {
             type: "button",
@@ -1283,7 +1361,7 @@ function ProviderStrip({
               setMenuOpen(false);
             }
           },
-          (0, import_react5.createElement)(
+          (0, import_react6.createElement)(
             "span",
             {
               className: "dsh-model-allowance-menu-mark",
@@ -1291,7 +1369,7 @@ function ProviderStrip({
             },
             providerIcon(entry.route, 11, markFor(entry.route))
           ),
-          (0, import_react5.createElement)("span", null, nameOf(entry.route))
+          (0, import_react6.createElement)("span", null, nameOf(entry.route))
         )
       )
     ) : null
@@ -1306,6 +1384,7 @@ function BalancePanel({
   activeProvider,
   available,
   schedule,
+  promotions,
   currentStatus,
   serviceState,
   refresh,
@@ -1324,7 +1403,9 @@ function BalancePanel({
   setStripWidth,
   stripRef
 }) {
-  return (0, import_react6.createElement)(
+  const activePromotions = promotions?.provider === activeProvider ? (promotions.promotions ?? []).filter((promotion) => promotionActive(promotion, now)) : [];
+  const tipPromotion = catalog.promoTip == null ? void 0 : promotionForModel(activePromotions, catalog.promoTip.model.id);
+  return (0, import_react7.createElement)(
     "div",
     {
       className: "dsh-model-allowance-panel",
@@ -1334,7 +1415,7 @@ function BalancePanel({
     },
     // With more than one readable provider the card opens a switcher;
     // with one there is nothing to switch, so it just names it.
-    available.length > 1 ? (0, import_react6.createElement)(ProviderStrip, {
+    available.length > 1 ? (0, import_react7.createElement)(ProviderStrip, {
       t,
       available,
       activeProvider,
@@ -1346,24 +1427,24 @@ function BalancePanel({
       stripWidth,
       setStripWidth,
       stripRef
-    }) : (0, import_react6.createElement)(
+    }) : (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-row" },
-      (0, import_react6.createElement)("span", null, t("detail.provider")),
-      (0, import_react6.createElement)("span", null, nameOf(activeProvider))
+      (0, import_react7.createElement)("span", null, t("detail.provider")),
+      (0, import_react7.createElement)("span", null, nameOf(activeProvider))
     ),
-    view?.kind === "amount" && typeof view.amount === "number" ? (0, import_react6.createElement)(
+    view?.kind === "amount" && typeof view.amount === "number" ? (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-row" },
-      (0, import_react6.createElement)("span", null, t("detail.amount")),
-      (0, import_react6.createElement)("span", null, formatAmount(view.amount, view.currency))
+      (0, import_react7.createElement)("span", null, t("detail.amount")),
+      (0, import_react7.createElement)("span", null, formatAmount(view.amount, view.currency))
     ) : null,
     ...Array.isArray(view?.windows) && view.windows.length > 0 ? view.windows.map((window, index) => {
       const consumed = windowUsedPercent(window);
       const percent = consumed === void 0 ? void 0 : Math.max(0, Math.round(consumed));
       const filled = consumed === void 0 ? 0 : Math.min(100, Math.max(0, consumed));
       const usage = windowUsage(window, t);
-      return (0, import_react6.createElement)(
+      return (0, import_react7.createElement)(
         "div",
         {
           className: "dsh-model-allowance-window",
@@ -1374,20 +1455,20 @@ function BalancePanel({
           // *between* windows are drawn.
           "data-first": index === 0 ? "true" : void 0
         },
-        (0, import_react6.createElement)(
+        (0, import_react7.createElement)(
           "div",
           { className: "dsh-model-allowance-window-head" },
-          (0, import_react6.createElement)("span", { className: "dsh-model-allowance-window-title" }, windowTitle(window, t)),
+          (0, import_react7.createElement)("span", { className: "dsh-model-allowance-window-title" }, windowTitle(window, t)),
           // Countable units sit beside the title; a plan that
           // reports only a percentage has none to show.
-          usage === void 0 ? null : (0, import_react6.createElement)("span", { className: "dsh-model-allowance-usage" }, usage)
+          usage === void 0 ? null : (0, import_react7.createElement)("span", { className: "dsh-model-allowance-usage" }, usage)
         ),
-        percent === void 0 ? null : (0, import_react6.createElement)(
+        percent === void 0 ? null : (0, import_react7.createElement)(
           "div",
           { className: "dsh-model-allowance-percent" },
           t("window.usedPercent", { percent })
         ),
-        percent === void 0 ? null : (0, import_react6.createElement)(
+        percent === void 0 ? null : (0, import_react7.createElement)(
           "div",
           {
             className: "dsh-model-allowance-bar",
@@ -1397,7 +1478,7 @@ function BalancePanel({
             "aria-valuemax": 100,
             "aria-valuetext": t("window.usedPercent", { percent })
           },
-          (0, import_react6.createElement)("div", {
+          (0, import_react7.createElement)("div", {
             className: "dsh-model-allowance-bar-fill",
             "data-tone": barTone(percent),
             style: { width: `${String(filled)}%` }
@@ -1406,59 +1487,59 @@ function BalancePanel({
         // A window with zero usage has not started its rolling timer
         // yet, so the countdown would be misleading. Hide it until
         // consumption begins.
-        typeof window.resetAt === "number" && (typeof window.remainingPercent !== "number" || window.remainingPercent < 100) ? (0, import_react6.createElement)(
+        typeof window.resetAt === "number" && (typeof window.remainingPercent !== "number" || window.remainingPercent < 100) ? (0, import_react7.createElement)(
           "div",
           { className: "dsh-model-allowance-foot" },
-          (0, import_react6.createElement)(
+          (0, import_react7.createElement)(
             "span",
             null,
             t("window.resetIn", {
               duration: formatCountdown(window.resetAt - now)
             })
           ),
-          (0, import_react6.createElement)("span", null, formatResetAt(window.resetAt))
+          (0, import_react7.createElement)("span", null, formatResetAt(window.resetAt))
         ) : null
       );
     }) : [],
     // A single scalar reading has no windows to break down.
-    !Array.isArray(view?.windows) && typeof view?.remainingMs === "number" ? (0, import_react6.createElement)(
+    !Array.isArray(view?.windows) && typeof view?.remainingMs === "number" ? (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-row" },
-      (0, import_react6.createElement)("span", null, t("detail.remaining")),
-      (0, import_react6.createElement)("span", null, formatDuration(view.remainingMs, t))
+      (0, import_react7.createElement)("span", null, t("detail.remaining")),
+      (0, import_react7.createElement)("span", null, formatDuration(view.remainingMs, t))
     ) : null,
-    !Array.isArray(view?.windows) && typeof view?.remaining === "number" ? (0, import_react6.createElement)(
+    !Array.isArray(view?.windows) && typeof view?.remaining === "number" ? (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-row" },
-      (0, import_react6.createElement)("span", null, t("detail.remaining")),
-      (0, import_react6.createElement)("span", null, String(view.remaining))
+      (0, import_react7.createElement)("span", null, t("detail.remaining")),
+      (0, import_react7.createElement)("span", null, String(view.remaining))
     ) : null,
-    !Array.isArray(view?.windows) && typeof view?.total === "number" ? (0, import_react6.createElement)(
+    !Array.isArray(view?.windows) && typeof view?.total === "number" ? (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-row" },
-      (0, import_react6.createElement)("span", null, t("detail.total")),
-      (0, import_react6.createElement)("span", null, String(view.total))
+      (0, import_react7.createElement)("span", null, t("detail.total")),
+      (0, import_react7.createElement)("span", null, String(view.total))
     ) : null,
-    view?.status === "failed" ? (0, import_react6.createElement)(
+    view?.status === "failed" ? (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-error" },
       t("detail.error"),
       // The Host reports why a reading failed; showing it is what
       // turns "it does not work" into something actionable.
-      view.error ? (0, import_react6.createElement)("div", { className: "dsh-model-allowance-reason" }, view.error) : null
+      view.error ? (0, import_react7.createElement)("div", { className: "dsh-model-allowance-reason" }, view.error) : null
     ) : null,
-    view?.status === "unsupported" ? (0, import_react6.createElement)(
+    view?.status === "unsupported" ? (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-reason" },
       t("badge.unsupportedWithName", { name: nameOf(activeProvider) })
     ) : null,
-    view?.status === "unconfigured" ? (0, import_react6.createElement)(
+    view?.status === "unconfigured" ? (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-reason" },
       t("badge.setupHint"),
       // The reading carries the provider's setup guide; it is the walk
       // from "no credential" to a stored pair, so it is one click away.
-      view.setupUrl ? (0, import_react6.createElement)(
+      view.setupUrl ? (0, import_react7.createElement)(
         "a",
         {
           className: "dsh-model-allowance-setup-link",
@@ -1472,16 +1553,16 @@ function BalancePanel({
     // A vendor that prices by the wall clock gets its phase and
     // countdown here, above the footer.
     schedule && schedule.provider === activeProvider ? scheduleView(schedule, now, t) : null,
-    (0, import_react6.createElement)(
+    (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-actions" },
       // The platform status sits at the left edge of the footer, on
       // the same line as the reading time: the card gains no extra
       // row, and the state and the source page stay together.
-      (0, import_react6.createElement)(
+      (0, import_react7.createElement)(
         "span",
         { className: "dsh-model-allowance-status-wrap" },
-        (0, import_react6.createElement)(
+        (0, import_react7.createElement)(
           currentStatus?.url ? "a" : "span",
           {
             className: "dsh-model-allowance-status",
@@ -1492,17 +1573,17 @@ function BalancePanel({
               rel: "noreferrer noopener"
             } : {}
           },
-          (0, import_react6.createElement)("span", {
+          (0, import_react7.createElement)("span", {
             className: "dsh-model-allowance-status-dot",
             "aria-hidden": true
           }),
-          (0, import_react6.createElement)(
+          (0, import_react7.createElement)(
             "span",
             { className: "dsh-model-allowance-status-label" },
             statusLabel(serviceState, t)
           ),
           ...currentStatus?.url ? [
-            (0, import_react6.createElement)(
+            (0, import_react7.createElement)(
               "span",
               {
                 className: "dsh-model-allowance-status-arrow",
@@ -1515,7 +1596,7 @@ function BalancePanel({
         // The reason is a warning mark rather than another line:
         // the footer stays one row, and the detail is one hover
         // — or one keyboard focus — away.
-        currentStatus?.summary ? (0, import_react6.createElement)(
+        currentStatus?.summary ? (0, import_react7.createElement)(
           "span",
           {
             className: "dsh-model-allowance-status-help",
@@ -1523,26 +1604,26 @@ function BalancePanel({
             role: "note",
             "aria-label": currentStatus.summary
           },
-          (0, import_react6.createElement)(
+          (0, import_react7.createElement)(
             "span",
             {
               "aria-hidden": true
             },
             "!"
           ),
-          (0, import_react6.createElement)(
+          (0, import_react7.createElement)(
             "span",
             { className: "dsh-model-allowance-status-tip", role: "tooltip" },
             currentStatus.summary
           )
         ) : null
       ),
-      view?.updatedAt ? (0, import_react6.createElement)(
+      view?.updatedAt ? (0, import_react7.createElement)(
         "span",
         { className: "dsh-model-allowance-updated" },
         t("detail.updatedAt", { time: formatClock(view.updatedAt) })
       ) : null,
-      (0, import_react6.createElement)(
+      (0, import_react7.createElement)(
         "button",
         {
           type: "button",
@@ -1554,7 +1635,7 @@ function BalancePanel({
         },
         refreshGlyph(16)
       ),
-      view?.consoleUrl ? (0, import_react6.createElement)(
+      view?.consoleUrl ? (0, import_react7.createElement)(
         "a",
         {
           className: "dsh-model-allowance-icon-button",
@@ -1569,10 +1650,10 @@ function BalancePanel({
       // The switch to another model of this provider. It sits to the
       // right of the console link, which is the last thing the footer
       // offered before, so the two never trade places.
-      canSwitch ? (0, import_react6.createElement)(
+      canSwitch ? (0, import_react7.createElement)(
         "span",
         { ref: catalog.modelWrapRef, className: "dsh-model-allowance-model-wrap" },
-        (0, import_react6.createElement)(
+        (0, import_react7.createElement)(
           "button",
           {
             type: "button",
@@ -1590,7 +1671,7 @@ function BalancePanel({
           },
           modelGlyph(16)
         ),
-        catalog.modelMenuOpen ? (0, import_react6.createElement)(ModelMenu, {
+        catalog.modelMenuOpen ? (0, import_react7.createElement)(ModelMenu, {
           t,
           models: catalog.shownModelList,
           state: catalog.shownModelListState,
@@ -1600,12 +1681,15 @@ function BalancePanel({
           switchToModel: catalog.switchToModel,
           modelWrapRef: catalog.modelWrapRef,
           showEffortFlyout: catalog.showEffortFlyout,
-          scheduleEffortFlyoutClose: catalog.scheduleEffortFlyoutClose
+          scheduleEffortFlyoutClose: catalog.scheduleEffortFlyoutClose,
+          promotions: activePromotions,
+          showPromoTip: catalog.showPromoTip,
+          hidePromoTip: catalog.hidePromoTip
         }) : null,
         // The effort flyout is a sibling of the list, not a
         // child: the list scrolls, and a nested panel would be
         // clipped by it.
-        catalog.modelMenuOpen && catalog.hoverModel !== null && catalog.shownModelList.includes(catalog.hoverModel.model) ? (0, import_react6.createElement)(EffortFlyout, {
+        catalog.modelMenuOpen && catalog.hoverModel !== null && catalog.shownModelList.includes(catalog.hoverModel.model) ? (0, import_react7.createElement)(EffortFlyout, {
           t,
           hoverModel: catalog.hoverModel,
           currentModel: catalog.currentModel,
@@ -1614,7 +1698,11 @@ function BalancePanel({
           switchToModel: catalog.switchToModel,
           keepEffortFlyout: catalog.keepEffortFlyout,
           scheduleEffortFlyoutClose: catalog.scheduleEffortFlyoutClose
-        }) : null
+        }) : null,
+        // The badge's tip is a sibling of the list for the same reason
+        // the flyout is: the list scrolls, and a nested hint would be
+        // clipped by it.
+        catalog.modelMenuOpen && catalog.promoTip != null && tipPromotion !== void 0 && catalog.shownModelList.some((model) => model.id === catalog.promoTip.model.id) ? promoTipView(tipPromotion, catalog.promoTip) : null
       ) : null
     )
   );
@@ -1782,6 +1870,7 @@ function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, selection
   const [modelMenuOpen, setModelMenuOpen] = React5.useState(false);
   const [hoverModel, setHoverModel] = React5.useState(null);
   const hoverModelTimer = React5.useRef(null);
+  const [promoTip, setPromoTip] = React5.useState(null);
   const [switchingModel, setSwitchingModel] = React5.useState(null);
   const modelWrapRef = React5.useRef(null);
   const catalogRef = React5.useRef({ value: null, at: 0 });
@@ -1896,10 +1985,25 @@ function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, selection
   const keepEffortFlyout = React5.useCallback(() => {
     clearTimeout(hoverModelTimer.current);
   }, []);
+  const showPromoTip = React5.useCallback((model, event) => {
+    const wrap = modelWrapRef.current;
+    if (!wrap) return;
+    const chip = event.currentTarget.getBoundingClientRect();
+    const wrapRect = wrap.getBoundingClientRect();
+    setPromoTip({
+      model,
+      bottom: wrapRect.bottom - chip.top + 6,
+      right: wrapRect.right - chip.right
+    });
+  }, []);
+  const hidePromoTip = React5.useCallback(() => {
+    setPromoTip(null);
+  }, []);
   const toggleModelMenu = React5.useCallback(() => {
     setModelError(null);
     clearTimeout(hoverModelTimer.current);
     setHoverModel(null);
+    setPromoTip(null);
     setModelMenuOpen((value) => !value);
   }, []);
   const modelProvider = catalogProvider ?? activeProvider;
@@ -1920,6 +2024,9 @@ function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, selection
     showEffortFlyout,
     scheduleEffortFlyoutClose,
     keepEffortFlyout,
+    promoTip,
+    showPromoTip,
+    hidePromoTip,
     toggleModelMenu,
     switchToModel
   };
@@ -2054,8 +2161,12 @@ var STYLES = [
   // through the model names. A solid layer keeps the list readable wherever
   // it opens.
   ".dsh-model-allowance-model-wrap{position:relative;display:inline-flex}",
+  // The list sizes itself to its content: a model name is always shown in
+  // full, and the menu widens to fit it rather than truncating. Only the
+  // viewport caps the width; a long list still scrolls vertically.
   ".dsh-model-allowance-model-menu{position:absolute;bottom:calc(100% + 4px);right:0;z-index:30;",
-  "min-width:180px;max-width:260px;max-height:240px;overflow-y:auto;padding:4px;border:0;",
+  "width:max-content;min-width:180px;max-width:calc(100vw - 24px);",
+  "max-height:240px;overflow-y:auto;padding:4px;border:0;",
   "border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-2);",
   "box-shadow:var(--dsw-elevation-prominent)}",
   ".dsh-model-allowance-model-item{display:flex;align-items:center;justify-content:space-between;",
@@ -2066,7 +2177,7 @@ var STYLES = [
   // would give the chip a second meaning it does not have.
   '.dsh-model-allowance-model-item[data-current="true"]{color:var(--dsw-alias-label-secondary)}',
   ".dsh-model-allowance-model-item[disabled]{opacity:.6;cursor:default}",
-  ".dsh-model-allowance-model-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+  ".dsh-model-allowance-model-name{white-space:nowrap}",
   // The trailing side of a model row carries its state label and, for a
   // model with reasoning efforts, the arrow that says a flyout waits to
   // the right.
@@ -2092,6 +2203,25 @@ var STYLES = [
   // The trailing label names the state of one model: the one in use, or the
   // one being switched to.
   ".dsh-model-allowance-model-note{flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px}",
+  // A running promotion marks its model with a small multiplier badge beside
+  // the name — the card's only statement of the event. The business hue says
+  // "offer" without borrowing the success green the allowance bars speak;
+  // the badge paints its own colour, so the dimmed current row still shows it.
+  ".dsh-model-allowance-promo-chip{display:inline-flex;align-items:center;flex:none;",
+  "padding:0 5px;border-radius:999px;height:16px;font-size:10px;font-weight:600;line-height:1;",
+  "color:var(--dsw-alias-state-business-primary);",
+  "background:color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent)}",
+  // The auto margin belongs to the menu row: it keeps name and badge together
+  // at the left while the state label stays at the right edge.
+  ".dsh-model-allowance-model-item .dsh-model-allowance-promo-chip{margin-right:auto}",
+  // The badge's hover tip reads the vendor's one-line announcement on the
+  // card's shared tooltip surface. A sibling of the scrolling menu, so
+  // nothing clips it; pointer-events:none keeps it a pure hint.
+  ".dsh-model-allowance-promo-tip{position:absolute;z-index:32;width:max-content;",
+  "max-width:240px;padding:6px 8px;border:0;border-radius:var(--dsw-radius-sm);",
+  "background:var(--dsw-alias-tooltip-bg);box-shadow:var(--dsw-elevation-prominent);",
+  "font-size:11px;line-height:1.5;color:var(--dsw-static-neutral-bluish-00);",
+  "pointer-events:none;white-space:normal;text-align:left}",
   // A message covers the whole list: it loads, it is empty, or the switch
   // failed and says why.
   ".dsh-model-allowance-model-message{padding:4px 6px;color:var(--dsw-alias-label-secondary);",
@@ -2291,6 +2421,7 @@ function BalanceBadge(props) {
   }, [open]);
   const [stripWidth, setStripWidth] = React6.useState(0);
   const stripRef = React6.useRef(null);
+  const [promotions, setPromotions] = React6.useState(null);
   const { available, defaultProvider, entryOf, nameOf } = useProviderDirectory(selected);
   const provider = selected ?? defaultProvider;
   const activeProvider = picked ?? provider;
@@ -2324,17 +2455,18 @@ function BalanceBadge(props) {
   React6.useEffect(() => {
     if (!activeProvider) return void 0;
     let cancelled = false;
-    (async () => {
+    const readDeclaration = async (method, apply2, label2) => {
       try {
         const api = await getBalanceApi();
-        if (!api || typeof api.schedule !== "function") return;
-        const result = await api.schedule(activeProvider);
-        if (cancelled || !result.ok) return;
-        setSchedule(result.value);
+        if (!api || typeof api[method] !== "function") return;
+        const result = await api[method](activeProvider);
+        if (!cancelled && result.ok) apply2(result.value);
       } catch (error) {
-        console.error("[model-allowance] reading the pricing schedule failed", { error });
+        console.error(`[model-allowance] reading the ${label2} failed`, { error });
       }
-    })();
+    };
+    void readDeclaration("schedule", setSchedule, "pricing schedule");
+    void readDeclaration("promotions", setPromotions, "usage promotions");
     return () => {
       cancelled = true;
     };
@@ -2418,7 +2550,7 @@ function BalanceBadge(props) {
   if (!provider) return null;
   const currentStatus = providerStatus?.provider === activeProvider ? providerStatus : null;
   const serviceState = statusDisplayState(currentStatus);
-  return (0, import_react7.createElement)(
+  return (0, import_react8.createElement)(
     "div",
     {
       ref: rootRef,
@@ -2428,8 +2560,8 @@ function BalanceBadge(props) {
     },
     // Component-local styles: React removes them with the component, and
     // every colour comes from a theme token so light and dark both follow.
-    (0, import_react7.createElement)("style", { key: "styles" }, STYLES_JOINED),
-    (0, import_react7.createElement)(
+    (0, import_react8.createElement)("style", { key: "styles" }, STYLES_JOINED),
+    (0, import_react8.createElement)(
       "button",
       {
         type: "button",
@@ -2439,12 +2571,12 @@ function BalanceBadge(props) {
         "aria-controls": open ? "dsh-model-allowance-panel" : void 0,
         onClick: () => setOpen((value) => !value)
       },
-      (0, import_react7.createElement)("span", { className: "dsh-model-allowance-dot", "aria-hidden": true }),
-      (0, import_react7.createElement)("span", { className: "dsh-model-allowance-label" }, label),
+      (0, import_react8.createElement)("span", { className: "dsh-model-allowance-dot", "aria-hidden": true }),
+      (0, import_react8.createElement)("span", { className: "dsh-model-allowance-label" }, label),
       // How far the number moved since the last reading, for a few seconds
       // after it lands. The arrow follows the number shown beside it: down
       // means the balance fell.
-      showingDifference ? (0, import_react7.createElement)(
+      showingDifference ? (0, import_react8.createElement)(
         "span",
         {
           className: "dsh-model-allowance-delta",
@@ -2454,13 +2586,14 @@ function BalanceBadge(props) {
         `${view.consumption.delta < 0 ? "\u2193" : "\u2191"}${formatDelta(view.consumption)}`
       ) : null
     ),
-    open ? (0, import_react7.createElement)(BalancePanel, {
+    open ? (0, import_react8.createElement)(BalancePanel, {
       t,
       now,
       view,
       activeProvider,
       available,
       schedule,
+      promotions,
       currentStatus,
       serviceState,
       refresh,
@@ -2546,6 +2679,21 @@ function createBalanceContribution() {
     windows: z.array(z.object({ from: z.string(), to: z.string() })),
     holidays: z.array(z.string()).optional(),
     note: z.object({ zh: z.string().optional(), en: z.string().optional() }).optional()
+  }).nullable();
+  const promotionSchema = z.object({
+    models: z.array(z.string()),
+    chip: z.object({ zh: z.string().optional(), en: z.string().optional() }),
+    note: z.object({ zh: z.string().optional(), en: z.string().optional() }),
+    // A static declaration carries a date window; a live catalog read may
+    // carry a daily one (a night offer badges only at night), or none at all.
+    timezone: z.string().optional(),
+    from: z.string().optional(),
+    to: z.string().optional(),
+    daily: z.object({ from: z.string(), to: z.string() }).optional()
+  });
+  const promotionsSchema = z.object({
+    provider: z.string(),
+    promotions: z.array(promotionSchema)
   }).nullable();
   const strict = (schema, description, typeSymbol) => ({
     mode: "strict",
@@ -2686,6 +2834,17 @@ function createBalanceContribution() {
         invocation: { kind: "direct" },
         parameters: [providerParameter],
         result: strict(scheduleSchema, "The schedule, or null.", "dsh-model-allowance#schedule")
+      },
+      "balance/promotions": {
+        service: "balanceController",
+        description: "The model-scoped usage promotions for one provider, when it declares any.",
+        invocation: { kind: "direct" },
+        parameters: [providerParameter],
+        result: strict(
+          promotionsSchema,
+          "The promotions, or null.",
+          "dsh-model-allowance#promotions"
+        )
       }
     }
   };
@@ -2693,7 +2852,7 @@ function createBalanceContribution() {
 
 // src/client/credentials-page.js
 var React7 = __toESM(require("react"), 1);
-var import_react8 = require("react");
+var import_react9 = require("react");
 
 // src/client/credential-groups.js
 var CREDENTIAL_GROUPS = Object.freeze([
@@ -2887,10 +3046,10 @@ function CredentialsSection({ ctx, t }) {
   };
   const renderField = (field, editMode) => {
     const info = infos?.[field.ref];
-    return (0, import_react8.createElement)(
+    return (0, import_react9.createElement)(
       "div",
       { key: field.ref, className: "dsh-allowance-cfg-field" },
-      (0, import_react8.createElement)(
+      (0, import_react9.createElement)(
         editMode ? "label" : "div",
         {
           className: "dsh-allowance-cfg-field-label",
@@ -2898,7 +3057,7 @@ function CredentialsSection({ ctx, t }) {
         },
         pick(field.label)
       ),
-      editMode ? (0, import_react8.createElement)("input", {
+      editMode ? (0, import_react9.createElement)("input", {
         id: `dsh-allowance-cfg-${field.ref}`,
         className: "dsh-allowance-cfg-input",
         type: "password",
@@ -2910,7 +3069,7 @@ function CredentialsSection({ ctx, t }) {
       }) : (
         // A stored record reads as text, not as a box that mimics the
         // entry form: the two states must be told apart at a glance.
-        (0, import_react8.createElement)(
+        (0, import_react9.createElement)(
           "span",
           { className: "dsh-allowance-cfg-text" },
           typeof info?.masked === "string" && info.masked !== "" ? info.masked : "********"
@@ -2921,18 +3080,18 @@ function CredentialsSection({ ctx, t }) {
   const renderGroup = (group) => {
     const allStored = group.fields.every((field) => infos?.[field.ref]?.configured === true);
     const editMode = !allStored || editing[group.id] === true;
-    return (0, import_react8.createElement)(
+    return (0, import_react9.createElement)(
       "section",
       { key: group.id, className: "dsh-allowance-cfg-card" },
-      (0, import_react8.createElement)(
+      (0, import_react9.createElement)(
         "div",
         { className: "dsh-allowance-cfg-card-head" },
-        (0, import_react8.createElement)("h3", { className: "dsh-allowance-cfg-card-title" }, pick(group.name)),
+        (0, import_react9.createElement)("h3", { className: "dsh-allowance-cfg-card-title" }, pick(group.name)),
         // The stored state names itself, so the card reads as configured or
         // as a form to fill without reading any field.
-        allStored ? (0, import_react8.createElement)("span", { className: "dsh-allowance-cfg-status" }, t("settings.configured")) : null
+        allStored ? (0, import_react9.createElement)("span", { className: "dsh-allowance-cfg-status" }, t("settings.configured")) : null
       ),
-      group.docUrl ? (0, import_react8.createElement)(
+      group.docUrl ? (0, import_react9.createElement)(
         "a",
         {
           className: "dsh-allowance-cfg-link",
@@ -2943,10 +3102,10 @@ function CredentialsSection({ ctx, t }) {
         `${group.docLabel ? pick(group.docLabel) : t("settings.doc")} \u2197`
       ) : null,
       group.fields.map((field) => renderField(field, editMode)),
-      (0, import_react8.createElement)(
+      (0, import_react9.createElement)(
         "div",
         { className: "dsh-allowance-cfg-actions" },
-        editMode ? (0, import_react8.createElement)(
+        editMode ? (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -2957,7 +3116,7 @@ function CredentialsSection({ ctx, t }) {
           },
           busy ? t("settings.testing") : t("settings.save")
         ) : [
-          (0, import_react8.createElement)(
+          (0, import_react9.createElement)(
             "button",
             {
               type: "button",
@@ -2969,7 +3128,7 @@ function CredentialsSection({ ctx, t }) {
             },
             t("settings.edit")
           ),
-          (0, import_react8.createElement)(
+          (0, import_react9.createElement)(
             "button",
             {
               type: "button",
@@ -2982,7 +3141,7 @@ function CredentialsSection({ ctx, t }) {
             t("settings.delete")
           )
         ],
-        allStored && editMode ? (0, import_react8.createElement)(
+        allStored && editMode ? (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -2996,17 +3155,17 @@ function CredentialsSection({ ctx, t }) {
       )
     );
   };
-  return (0, import_react8.createElement)(
+  return (0, import_react9.createElement)(
     React7.Fragment,
     null,
     // Component-local styles: React removes them with the component.
-    (0, import_react8.createElement)("style", { key: "styles" }, STYLES2),
-    (0, import_react8.createElement)(
+    (0, import_react9.createElement)("style", { key: "styles" }, STYLES2),
+    (0, import_react9.createElement)(
       "div",
       { className: "dsh-allowance-cfg" },
-      (0, import_react8.createElement)("h2", { className: "dsh-allowance-cfg-title" }, t("settings.title")),
-      credentials === void 0 ? (0, import_react8.createElement)("p", { className: "dsh-allowance-cfg-error" }, t("settings.unavailable")) : infos === void 0 ? (0, import_react8.createElement)("p", { className: "dsh-allowance-cfg-hint" }, t("settings.loading")) : CREDENTIAL_GROUPS.map((group) => renderGroup(group)),
-      notice === void 0 ? null : (0, import_react8.createElement)(
+      (0, import_react9.createElement)("h2", { className: "dsh-allowance-cfg-title" }, t("settings.title")),
+      credentials === void 0 ? (0, import_react9.createElement)("p", { className: "dsh-allowance-cfg-error" }, t("settings.unavailable")) : infos === void 0 ? (0, import_react9.createElement)("p", { className: "dsh-allowance-cfg-hint" }, t("settings.loading")) : CREDENTIAL_GROUPS.map((group) => renderGroup(group)),
+      notice === void 0 ? null : (0, import_react9.createElement)(
         "p",
         {
           key: "notice",
@@ -3083,7 +3242,7 @@ function apply(ctx) {
         id: "model-allowance",
         order: 10
       },
-      (props) => (0, import_react9.createElement)(BalanceBadge, { ...props, ctx, t })
+      (props) => (0, import_react10.createElement)(BalanceBadge, { ...props, ctx, t })
     )
   );
   const SECTION = "settings.section";
@@ -3096,7 +3255,7 @@ function apply(ctx) {
         order: 30,
         label: () => t("settings.nav")
       },
-      (props) => (0, import_react9.createElement)(CredentialsSection, { ...props, ctx, t })
+      (props) => (0, import_react10.createElement)(CredentialsSection, { ...props, ctx, t })
     )
   );
 }

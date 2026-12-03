@@ -69,6 +69,21 @@ function createService() {
         holidays: [],
       }
     },
+    promotions(route) {
+      return {
+        provider: route,
+        promotions: [
+          {
+            models: ['GLM-5.3-Flash'],
+            chip: { zh: '×2', en: '×2' },
+            timezone: 'Asia/Shanghai',
+            from: '2026-11-24',
+            to: '2026-12-24',
+            note: { zh: '限时双倍用量', en: 'Double usage' },
+          },
+        ],
+      }
+    },
     activeRoutes: new Set(['deepseek-account']),
     async refreshAll() {
       publish('deepseek-account', await this.read('deepseek-account'))
@@ -167,6 +182,15 @@ if (schedule?.windows?.[0]?.from !== '09:00') {
   throw new Error('the schedule lost its windows')
 }
 
+// --- the usage promotions reach the browser --------------------------------
+const promotions = await controller.promotions('deepseek-account')
+if (promotions?.promotions?.[0]?.chip?.zh !== '×2') {
+  throw new Error(`the promotions were not forwarded, got ${JSON.stringify(promotions)}`)
+}
+if (promotions?.promotions?.[0]?.models?.[0] !== 'GLM-5.3-Flash') {
+  throw new Error('the promotion lost its models')
+}
+
 // --- an aborted stream releases its subscription ---------------------------
 if ((service.subscribe('probe', () => {}) ?? false) !== undefined) {
   // subscribe still works after the stream above ended
@@ -193,6 +217,7 @@ for (const method of [
   'refreshAll',
   'status',
   'schedule',
+  'promotions',
 ]) {
   if (typeof ModelAllowanceService.prototype[method] !== 'function') {
     throw new Error(`ModelAllowanceService is missing ${method}()`)
@@ -200,7 +225,7 @@ for (const method of [
 }
 console.log(
   'ModelAllowanceService exposes:',
-  'read, track, subscribe, defaultProvider, refreshAll, status, schedule',
+  'read, track, subscribe, defaultProvider, refreshAll, status, schedule, promotions',
 )
 
 console.log('OK: the Remote controller opens, streams, and refreshes')

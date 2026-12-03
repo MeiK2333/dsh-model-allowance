@@ -12,6 +12,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { DEEPSEEK_HOLIDAYS } from '../lib/providers/holidays.js'
+import {
+  projectTokenPlanModels,
+  RECORDED_TOKEN_PLAN_MODELS,
+} from '../lib/providers/qwen_promotions.js'
 import { PROVIDER_ADAPTERS } from '../lib/providers.js'
 import { createBalanceContribution } from '../src/client/contract.js'
 import { withFetch } from '../tools/fixture-fetch.mjs'
@@ -93,6 +97,29 @@ test('every available() entry field is declared in the provider list schema', ()
   // The shape must also actually parse, with nothing dropped.
   const parsed = schema.parse([entry])[0]
   assert.deepEqual(parsed, entry)
+})
+
+test('every promotion field the adapters declare is declared in the promotions schema', () => {
+  const schema = methods['balance/promotions'].result.create()
+  // The result is nullable; the object inside carries the declared shape.
+  const inner = typeof schema.unwrap === 'function' ? schema.unwrap() : schema
+  const declared = new Set(Object.keys(inner.shape.promotions.element.shape))
+  const produced = new Set()
+  for (const adapter of PROVIDER_ADAPTERS) {
+    for (const promotion of adapter.promotions ?? []) {
+      for (const key of Object.keys(promotion)) produced.add(key)
+    }
+  }
+  // The live catalog projection travels the same wire shape.
+  for (const promotion of projectTokenPlanModels(RECORDED_TOKEN_PLAN_MODELS)) {
+    for (const key of Object.keys(promotion)) produced.add(key)
+  }
+  const overflow = [...produced].filter((key) => !declared.has(key))
+  assert.deepEqual(
+    overflow,
+    [],
+    `promotion fields the Host sends that the schema does not declare: ${overflow.join(', ')}`,
+  )
 })
 
 test('the DeepSeek holiday list is well-formed and current', () => {

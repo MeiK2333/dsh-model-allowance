@@ -45,6 +45,10 @@ export function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, se
   // Closing the flyout waits a beat, so a pointer travelling from a row
   // into the flyout does not dismiss it mid-air.
   const hoverModelTimer = React.useRef(null)
+  // The promotion badge the pointer rests on, with the tip's offsets inside
+  // the wrap. The tip is a pure hint (pointer-events:none), so it needs no
+  // delayed close of its own.
+  const [promoTip, setPromoTip] = React.useState(null)
   // The model being switched to, while the Host performs the switch.
   const [switchingModel, setSwitchingModel] = React.useState(null)
   // The wrapper that holds the switch button and its list, so a click on
@@ -198,12 +202,34 @@ export function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, se
     clearTimeout(hoverModelTimer.current)
   }, [])
 
+  /**
+   * Show the promotion badge's tip, anchored above the badge and aligned to
+   * its right edge so the sentence grows leftward, into the panel.
+   * @param {{id: string}} model The model whose badge is hovered.
+   * @param {{currentTarget: Element}} event The badge's mouseenter.
+   */
+  const showPromoTip = React.useCallback((model, event) => {
+    const wrap = modelWrapRef.current
+    if (!wrap) return
+    const chip = event.currentTarget.getBoundingClientRect()
+    const wrapRect = wrap.getBoundingClientRect()
+    setPromoTip({
+      model,
+      bottom: wrapRect.bottom - chip.top + 6,
+      right: wrapRect.right - chip.right,
+    })
+  }, [])
+  const hidePromoTip = React.useCallback(() => {
+    setPromoTip(null)
+  }, [])
+
   /** Open or close the model list, resetting its error and flyout first. */
   const toggleModelMenu = React.useCallback(() => {
     setModelError(null)
-    // Every open of the list starts with the flyout closed.
+    // Every open of the list starts with the flyout and the badge tip closed.
     clearTimeout(hoverModelTimer.current)
     setHoverModel(null)
+    setPromoTip(null)
     setModelMenuOpen((value) => !value)
   }, [])
 
@@ -232,6 +258,9 @@ export function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, se
     showEffortFlyout,
     scheduleEffortFlyoutClose,
     keepEffortFlyout,
+    promoTip,
+    showPromoTip,
+    hidePromoTip,
     toggleModelMenu,
     switchToModel,
   }

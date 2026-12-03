@@ -1,12 +1,15 @@
 import { createElement as h } from 'react'
 import { effortChoices } from '../models.js'
+import { promotionChip, promotionForModel, promotionNote } from '../promotions.js'
 
 /**
  * The model list menu behind the switch button: the loading, empty, and
  * error states, then one row per model. A model that takes a reasoning
  * effort carries an arrow and offers its choices in a flyout on hover; a
- * click takes the model at its default effort. Every other model switches
- * on the click it already had.
+ * click takes the model at its default effort. A model a running promotion
+ * covers carries a small multiplier badge; hovering the badge reads the
+ * vendor's one-line announcement. Every model switches on the click it
+ * already had.
  * @param {object} props The list state and its handlers.
  * @param {(key: string, params?: object) => string} props.t Translator.
  * @param {object[]} props.models The models to show.
@@ -18,6 +21,9 @@ import { effortChoices } from '../models.js'
  * @param {object} props.modelWrapRef Ref on the button-plus-list wrapper.
  * @param {(model: object, top: number) => void} props.showEffortFlyout Opens the flyout for a model.
  * @param {(id: string) => void} props.scheduleEffortFlyoutClose Closes the flyout after a beat.
+ * @param {object[]} [props.promotions] The promotions running for this provider.
+ * @param {(model: object, event: object) => void} [props.showPromoTip] Opens the badge's tip.
+ * @param {() => void} [props.hidePromoTip] Closes the badge's tip.
  * @returns {React.ReactElement} The menu.
  */
 export function ModelMenu({
@@ -31,6 +37,9 @@ export function ModelMenu({
   modelWrapRef,
   showEffortFlyout,
   scheduleEffortFlyoutClose,
+  promotions,
+  showPromoTip,
+  hidePromoTip,
 }) {
   return h(
     'div',
@@ -59,6 +68,8 @@ export function ModelMenu({
       const isCurrent = model.id === currentModel
       const efforts = effortChoices(model)
       const defaultEffortId = efforts?.find((effort) => effort.isDefault)?.id
+      const promotion = promotionForModel(promotions, model.id)
+      const chip = promotion === undefined ? undefined : promotionChip(promotion)
       return h(
         'button',
         {
@@ -78,6 +89,9 @@ export function ModelMenu({
             ? {}
             : {
                 onMouseEnter: (event) => {
+                  // Entering the row on the badge belongs to the badge's
+                  // tip, not the effort flyout.
+                  if (event.target?.closest?.('.dsh-model-allowance-promo-chip')) return
                   const wrap = modelWrapRef.current
                   if (!wrap) return
                   const top =
@@ -91,6 +105,26 @@ export function ModelMenu({
               }),
         },
         h('span', { className: 'dsh-model-allowance-model-name' }, model.name ?? model.id),
+        promotion === undefined || chip === undefined || chip === ''
+          ? null
+          : h(
+              'span',
+              {
+                className: 'dsh-model-allowance-promo-chip',
+                // A bare span is role=generic, which ARIA forbids naming;
+                // img lets the announcement reach assistive tech.
+                role: 'img',
+                'aria-label': promotionNote(promotion),
+                onMouseEnter: (event) => {
+                  scheduleEffortFlyoutClose(model.id)
+                  showPromoTip?.(model, event)
+                },
+                onMouseLeave: () => {
+                  hidePromoTip?.()
+                },
+              },
+              chip,
+            ),
         h(
           'span',
           { className: 'dsh-model-allowance-model-side' },

@@ -2,6 +2,7 @@ import { createElement as h } from 'react'
 import { formatAmount, formatClock, formatDuration, formatResetAt } from '../format.js'
 import { consoleGlyph, modelGlyph, refreshGlyph } from '../icons.js'
 import { statusLabel } from '../locales.js'
+import { promoTipView, promotionActive, promotionForModel } from '../promotions.js'
 import { formatCountdown, scheduleView } from '../schedule.js'
 import { barTone, windowTitle, windowUsage, windowUsedPercent } from '../windows.js'
 import { EffortFlyout } from './effort-flyout.js'
@@ -18,6 +19,7 @@ import { ProviderStrip } from './provider-strip.js'
  * @param {string | null} props.activeProvider The route the card points at.
  * @param {object[]} props.available The configured directory entries.
  * @param {object | null} props.schedule The pricing schedule, when published.
+ * @param {object | null} [props.promotions] The usage promotions, when declared.
  * @param {object | null} props.currentStatus The platform status reading for this route.
  * @param {string} props.serviceState The projected platform state.
  * @param {() => Promise<void>} props.refresh Refreshes the reading.
@@ -44,6 +46,7 @@ export function BalancePanel({
   activeProvider,
   available,
   schedule,
+  promotions,
   currentStatus,
   serviceState,
   refresh,
@@ -62,6 +65,18 @@ export function BalancePanel({
   setStripWidth,
   stripRef,
 }) {
+  // A promotion belongs to the route that declared it, and only the ones the
+  // card's own clock falls inside mark their models: an event that ended
+  // while the panel stayed open loses its badge on the next tick.
+  const activePromotions =
+    promotions?.provider === activeProvider
+      ? (promotions.promotions ?? []).filter((promotion) => promotionActive(promotion, now))
+      : []
+  // The hovered badge's promotion, for the tip that reads its announcement.
+  const tipPromotion =
+    catalog.promoTip == null
+      ? undefined
+      : promotionForModel(activePromotions, catalog.promoTip.model.id)
   return h(
     'div',
     {
@@ -383,6 +398,9 @@ export function BalancePanel({
                   modelWrapRef: catalog.modelWrapRef,
                   showEffortFlyout: catalog.showEffortFlyout,
                   scheduleEffortFlyoutClose: catalog.scheduleEffortFlyoutClose,
+                  promotions: activePromotions,
+                  showPromoTip: catalog.showPromoTip,
+                  hidePromoTip: catalog.hidePromoTip,
                 })
               : null,
             // The effort flyout is a sibling of the list, not a
@@ -401,6 +419,15 @@ export function BalancePanel({
                   keepEffortFlyout: catalog.keepEffortFlyout,
                   scheduleEffortFlyoutClose: catalog.scheduleEffortFlyoutClose,
                 })
+              : null,
+            // The badge's tip is a sibling of the list for the same reason
+            // the flyout is: the list scrolls, and a nested hint would be
+            // clipped by it.
+            catalog.modelMenuOpen &&
+              catalog.promoTip != null &&
+              tipPromotion !== undefined &&
+              catalog.shownModelList.some((model) => model.id === catalog.promoTip.model.id)
+              ? promoTipView(tipPromotion, catalog.promoTip)
               : null,
           )
         : null,
