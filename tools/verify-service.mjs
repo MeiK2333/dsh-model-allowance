@@ -46,6 +46,21 @@ const ctx = strictContext({
   credentials: {
     resolve: async (ref) =>
       credentials[ref] ? { value: credentials[ref], source: 'test' } : undefined,
+    // The Codex adapter reads the OAuth grant the host (pi-ai) stored, the
+    // same record shape the adapter documents, far enough out to read as live.
+    readRecord: async (key) =>
+      key === 'llm-pi-ai/openai-codex'
+        ? {
+            kind: 'grant',
+            payload: {
+              type: 'oauth',
+              access: 'verify-access',
+              refresh: 'verify-refresh',
+              expires: 4102444800000, // 2100-01-01
+              accountId: 'verify-account',
+            },
+          }
+        : undefined,
   },
   deepseekAccount: {
     async getBalance() {
@@ -131,6 +146,23 @@ const responses = {
   [qwenGateway('zeldaHttp.apikeyMgr./tokenplan/personal/api/v2/quota-config')]: qwenEnvelope({
     lite: { five_hour: 700, monthly: 20000 },
   }),
+  'https://chatgpt.com/backend-api/wham/usage': {
+    plan_type: 'plus',
+    rate_limit: {
+      allowed: true,
+      limit_reached: false,
+      primary_window: {
+        used_percent: 30,
+        limit_window_seconds: 18000,
+        reset_at: 1796495712,
+      },
+      secondary_window: {
+        used_percent: 10,
+        limit_window_seconds: 604800,
+        reset_at: 1796909616,
+      },
+    },
+  },
 }
 
 const originalFetch = globalThis.fetch
