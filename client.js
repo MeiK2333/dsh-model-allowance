@@ -1176,6 +1176,15 @@ function lookupSessionFace(ctx) {
   }
   return ctx.remote?.session;
 }
+function lookupCatalogReader(ctx) {
+  try {
+    const models = ctx.get("remote.models");
+    if (typeof models?.catalog === "function") return models;
+  } catch {
+  }
+  const session = lookupSessionFace(ctx);
+  return typeof session?.modelCatalog === "function" ? { catalog: () => session.modelCatalog() } : void 0;
+}
 async function supportsModel(api) {
   if (modelSupport !== void 0) return modelSupport;
   if (typeof api?.capabilities !== "function") {
@@ -1895,8 +1904,8 @@ function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, selection
     if (!modelMenuOpen) return void 0;
     let cancelled = false;
     (async () => {
-      const face = lookupSessionFace(ctx);
-      if (face === void 0 || typeof face.modelCatalog !== "function") {
+      const reader = lookupCatalogReader(ctx);
+      if (reader === void 0) {
         setModelListState("error");
         setModelError(t("model.unavailable"));
         return;
@@ -1908,7 +1917,7 @@ function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, selection
       }
       setModelListState("loading");
       try {
-        const result = await face.modelCatalog();
+        const result = await reader.catalog();
         if (cancelled) return;
         if (!result?.ok) {
           setModelListState("error");

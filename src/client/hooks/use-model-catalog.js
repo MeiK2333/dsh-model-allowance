@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { currentModelFor, providerModelGroup } from '../models.js'
-import { lookupSessionFace } from '../namespace.js'
+import { lookupCatalogReader, lookupSessionFace } from '../namespace.js'
 import { describe } from './use-balance-stream.js'
 
 /**
@@ -86,8 +86,8 @@ export function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, se
     if (!modelMenuOpen) return undefined
     let cancelled = false
     ;(async () => {
-      const face = lookupSessionFace(ctx)
-      if (face === undefined || typeof face.modelCatalog !== 'function') {
+      const reader = lookupCatalogReader(ctx)
+      if (reader === undefined) {
         setModelListState('error')
         setModelError(t('model.unavailable'))
         return
@@ -99,7 +99,7 @@ export function useModelCatalog({ ctx, t, sessionId, activeProvider, entryOf, se
       }
       setModelListState('loading')
       try {
-        const result = await face.modelCatalog()
+        const result = await reader.catalog()
         if (cancelled) return
         if (!result?.ok) {
           setModelListState('error')

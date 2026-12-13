@@ -83,6 +83,29 @@ export function lookupSessionFace(ctx) {
 }
 
 /**
+ * The Host's model catalog reader, looked up without requiring an injection.
+ *
+ * Since DSH 0.2.3-alpha.3 the catalog lives in the `models` Remote namespace.
+ * An older Host publishes it on the Session face instead, so that reader is
+ * the fallback and a Host with neither simply offers no model list.
+ *
+ * @param {object} ctx Client plugin context.
+ * @returns {{ catalog: Function } | undefined} The reader, when the host publishes one.
+ */
+export function lookupCatalogReader(ctx) {
+  try {
+    const models = ctx.get('remote.models')
+    if (typeof models?.catalog === 'function') return models
+  } catch {
+    // The Session face below is the fallback.
+  }
+  const session = lookupSessionFace(ctx)
+  return typeof session?.modelCatalog === 'function'
+    ? { catalog: () => session.modelCatalog() }
+    : undefined
+}
+
+/**
  * Whether this Host accepts the optional model argument.
  *
  * A page can load a newer bundle than the Host process runs during an in-place
