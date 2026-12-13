@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-allowance",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "type": "module",
   "description": "Shows the current conversation model's provider balance or remaining allowance in the composer.",
   "license": "MIT",
@@ -53,7 +53,7 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.5 <0.3.0"
+    "dsh": ">=0.2.1-rc.5 <0.4.0"
   },
   "scripts": {
     "build": "node tools/build-client.mjs",
@@ -70,15 +70,15 @@
   "packageManager": "pnpm@12.10.1",
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",
-    "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/dsh-typert-protocol": "^0.2.2-rc.1",
-    "@deepseek-ai/schemastery": "^3.19.0",
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-typert-protocol": "^0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "^3.20.0",
     "@types/node": "^26.6.6",
-    "@types/react": "^18.3.28",
-    "@types/react-dom": "^18.3.7",
+    "@types/react": "~19.3.3",
+    "@types/react-dom": "~19.3.0",
     "esbuild": "^0.28.2",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "zod": "^4.6.7"
   }

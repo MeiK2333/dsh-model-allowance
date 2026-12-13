@@ -48,5 +48,5 @@ test('both locales name the plugin for the Plugin Manager', () => {
 
 test('the declared compatibility is a real version range', () => {
   assert.match(pkg.engines.dsh, /^>=/)
-  assert.match(pkg.engines.dsh, /<0\.3\.0/)
+  assert.match(pkg.engines.dsh, /<0\.4\.0/)
 })
