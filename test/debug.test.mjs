@@ -17,7 +17,7 @@ const home = await mkdtemp(join(tmpdir(), 'dsh-debug-log-'))
 process.env.DSH_HOME = home
 
 const { describeError, logDebug } = await import(
-  pathToFileURL(join(here, '..', 'lib', 'debug.js')).href
+  pathToFileURL(join(here, '..', 'src', 'host', 'debug.ts')).href
 )
 const logFile = join(home, 'model-allowance-debug.log')
 

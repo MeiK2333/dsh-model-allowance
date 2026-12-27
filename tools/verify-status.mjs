@@ -8,8 +8,8 @@
  * cannot read answers `unknown` instead of throwing.
  */
 
-import { findAdapter, PROVIDER_ADAPTERS } from '../lib/providers.js'
-import { StatusService } from '../lib/status.js'
+import { findAdapter, PROVIDER_ADAPTERS } from '../dist/host/providers/index.js'
+import { StatusService } from '../dist/host/status.js'
 
 const originalFetch = globalThis.fetch
 let fetches = 0

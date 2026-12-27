@@ -9,12 +9,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 globalThis.document = { documentElement: { lang: 'zh-CN' } }
 
-const { formatAmount, formatDuration } = await import('../src/client/format.js')
-const { scheduleView, formatCountdown } = await import('../src/client/schedule.js')
-const { markOf, providerIcon } = await import('../src/client/icons.js')
-const { windowTitle } = await import('../src/client/windows.js')
-const { statusDisplayState, entryCovers } = await import('../src/client/badge.js')
-const { en, statusLabel, zh } = await import('../src/client/locales.js')
+const { formatAmount, formatDuration } = await import('../src/client/format.ts')
+const { scheduleView, formatCountdown } = await import('../src/client/schedule.ts')
+const { markOf, providerIcon } = await import('../src/client/icons.ts')
+const { windowTitle } = await import('../src/client/windows.ts')
+const { statusDisplayState, entryCovers } = await import('../src/client/badge.ts')
+const { en, statusLabel, zh } = await import('../src/client/locales.ts')
 
 const t = (key, params = {}) => {
   const dictionary = {
@@ -192,7 +192,7 @@ test('every floating surface of the card is solid', async () => {
   // flyout all float over the conversation. A frosted panel there let the
   // text underneath show through, so every one of them is painted on a solid
   // layer instead of the translucent menu surface.
-  const { STYLES } = await import('../src/client/styles.js')
+  const { STYLES } = await import('../src/client/styles.ts')
   const rule = (selector) => {
     const start = STYLES.indexOf(selector)
     assert.notEqual(start, -1, `the rule ${selector} is missing`)

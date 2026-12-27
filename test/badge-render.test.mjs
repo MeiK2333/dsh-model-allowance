@@ -11,8 +11,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 globalThis.document = { documentElement: { lang: 'zh-CN' } }
 
-const { BalanceBadge } = await import('../src/client/badge.js')
-const { BalancePanel } = await import('../src/client/components/balance-panel.js')
+const { BalanceBadge } = await import('../src/client/badge.ts')
+const { BalancePanel } = await import('../src/client/components/balance-panel.ts')
 
 const t = (key, params = {}) => {
   const dictionary = {

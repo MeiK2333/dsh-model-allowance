@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import * as z from 'zod'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const bundlePath = path.join(here, '..', 'client.js')
+const bundlePath = path.join(here, '..', 'dist', 'client.js')
 const source = fs.readFileSync(bundlePath, 'utf8')
 
 // --- Minimal React stand-in -------------------------------------------------

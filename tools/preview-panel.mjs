@@ -47,7 +47,7 @@ function themeSource() {
   return fs.readFileSync(extracted, 'utf8')
 }
 
-const { STYLES } = await import('../src/client/styles.js')
+const { STYLES } = await import('../src/client/styles.ts')
 
 const theme = themeSource()
 const literals = [...theme.matchAll(/"((?:[^"\\]|\\.)*--dsw-[^"]*)"/g)].map((match) =>

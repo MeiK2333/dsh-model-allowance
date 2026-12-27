@@ -14,7 +14,7 @@ import {
   modelsForProvider,
   providerGroup,
   providerModelGroup,
-} from '../src/client/models.js'
+} from '../src/client/models.ts'
 
 const CATALOG = {
   default: { provider: 'deepseek', model: 'deepseek-chat' },

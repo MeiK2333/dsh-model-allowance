@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { BalanceService } from '../lib/balance.js'
+import { BalanceService } from '../src/host/balance.ts'
 
 /**
  * A service that reads the `deepseek` route through a mocked `fetch`, so the

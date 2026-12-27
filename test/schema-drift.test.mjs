@@ -11,13 +11,13 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { DEEPSEEK_HOLIDAYS } from '../lib/providers/holidays.js'
+import { createBalanceContribution } from '../src/client/contract.ts'
+import { DEEPSEEK_HOLIDAYS } from '../src/host/providers/holidays.ts'
+import { PROVIDER_ADAPTERS } from '../src/host/providers/index.ts'
 import {
   projectTokenPlanModels,
   RECORDED_TOKEN_PLAN_MODELS,
-} from '../lib/providers/qwen_promotions.js'
-import { PROVIDER_ADAPTERS } from '../lib/providers.js'
-import { createBalanceContribution } from '../src/client/contract.js'
+} from '../src/host/providers/qwen-promotions.ts'
 import { withFetch } from '../tools/fixture-fetch.mjs'
 
 const methods = createBalanceContribution().methods

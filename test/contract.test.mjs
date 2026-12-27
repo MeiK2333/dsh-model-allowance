@@ -13,12 +13,12 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import * as z from 'zod'
-import { readEndpointAdapter } from '../lib/providers/shared.js'
-import { findAdapter, PROVIDER_ADAPTERS } from '../lib/providers.js'
+import { findAdapter, PROVIDER_ADAPTERS } from '../src/host/providers/index.ts'
+import { readEndpointAdapter } from '../src/host/providers/shared.ts'
 import { withFetch } from '../tools/fixture-fetch.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const source = readFileSync(join(here, '..', 'client.js'), 'utf8')
+const source = readFileSync(join(here, '..', 'dist', 'client.js'), 'utf8')
 
 /** Load the bundle the way the browser module loader does, with real Zod. */
 function loadContribution() {

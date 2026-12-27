@@ -7,15 +7,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { definePromotions, promotionExpired } from '../lib/providers/promotions.js'
-import { findAdapter } from '../lib/providers.js'
+import { findAdapter } from '../src/host/providers/index.ts'
+import { definePromotions, promotionExpired } from '../src/host/providers/promotions.ts'
 
 globalThis.document = { documentElement: { lang: 'zh-CN' } }
 
 const { promotionActive, promotionForModel, promotionNote, promoTipView } = await import(
-  '../src/client/promotions.js'
+  '../src/client/promotions.ts'
 )
-const { ModelMenu } = await import('../src/client/components/model-menu.js')
+const { ModelMenu } = await import('../src/client/components/model-menu.ts')
 
 const t = (key, params = {}) => {
   const dictionary = {

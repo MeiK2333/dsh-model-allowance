@@ -9,9 +9,9 @@
  * display metadata, and globally unique routes.
  */
 
-import { holidayCoverage } from '../lib/providers/schedule.js'
-import { readEndpointAdapter } from '../lib/providers/shared.js'
-import { findAdapter, PROVIDER_ADAPTERS } from '../lib/providers.js'
+import { findAdapter, PROVIDER_ADAPTERS } from '../dist/host/providers/index.js'
+import { holidayCoverage } from '../dist/host/providers/schedule.js'
+import { readEndpointAdapter } from '../dist/host/providers/shared.js'
 import { withFetch } from './fixture-fetch.mjs'
 
 /**

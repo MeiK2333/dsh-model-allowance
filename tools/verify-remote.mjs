@@ -6,7 +6,7 @@
  * for a fresh reading.
  */
 import { Context } from '@deepseek-ai/cordis'
-import { BalanceController } from '../lib/remote.js'
+import { BalanceController } from '../dist/host/remote.js'
 
 /** A minimal stand-in for the Host modelAllowance service. */
 function createService() {
@@ -208,7 +208,7 @@ console.log('status:', status.state, status.url)
 // --- the real service exposes what `watch` uses ---------------------------
 // The controller reaches `ctx.modelAllowance.subscribe`, so the shipped service
 // must provide it; the stub above cannot prove that.
-const { default: ModelAllowanceService } = await import('../index.js')
+const { default: ModelAllowanceService } = await import('../dist/host/index.js')
 for (const method of [
   'read',
   'track',

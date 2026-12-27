@@ -5,12 +5,12 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { findAdapter } from '../src/host/providers/index.ts'
 import {
   projectTokenPlanModels,
   RECORDED_TOKEN_PLAN_MODELS,
   readQwenPromotions,
-} from '../lib/providers/qwen_promotions.js'
-import { findAdapter } from '../lib/providers.js'
+} from '../src/host/providers/qwen-promotions.ts'
 import { withFetch } from '../tools/fixture-fetch.mjs'
 
 test('the qwen adapter reads its promotions from the public catalog', () => {

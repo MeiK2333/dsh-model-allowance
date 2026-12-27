@@ -17,7 +17,7 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
 const sharp = require(path.join(here, '..', '.sharp', 'node_modules', 'sharp'))
 
-const client = fs.readFileSync(path.join(here, '..', 'client.js'), 'utf8')
+const client = fs.readFileSync(path.join(here, '..', 'dist', 'client.js'), 'utf8')
 
 /** One string constant out of client.js. */
 const constantOf = (name) => {

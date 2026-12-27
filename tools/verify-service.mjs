@@ -8,9 +8,9 @@
  */
 
 import { Context } from '@deepseek-ai/cordis'
-import ModelAllowanceService from '../index.js'
-import { BalanceService } from '../lib/balance.js'
-import { PROVIDER_ADAPTERS } from '../lib/providers.js'
+import { BalanceService } from '../dist/host/balance.js'
+import ModelAllowanceService from '../dist/host/index.js'
+import { PROVIDER_ADAPTERS } from '../dist/host/providers/index.js'
 
 /** Build a context that only answers the properties a plugin may read. */
 function strictContext(services) {

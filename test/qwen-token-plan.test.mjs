@@ -8,12 +8,12 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { CREDENTIAL_GROUPS } from '../src/client/credential-groups.ts'
 import {
   acs3Authorization,
   qwenTokenPlanAdapters,
   testQwenPlanCredentials,
-} from '../lib/providers/qwen_token_plan.js'
-import { CREDENTIAL_GROUPS } from '../src/client/credential-groups.js'
+} from '../src/host/providers/qwen-token-plan.ts'
 import { withFetch } from '../tools/fixture-fetch.mjs'
 
 const adapter = qwenTokenPlanAdapters[0]

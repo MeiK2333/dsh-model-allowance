@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "noEmit": false,
+    "declaration": true,
+    "sourceMap": false
+  },
+  "include": ["types/**/*.d.ts", "src/shared/**/*.ts", "src/host/**/*.ts"],
+  "exclude": ["node_modules", "dist", "src/client", "test"]
+}

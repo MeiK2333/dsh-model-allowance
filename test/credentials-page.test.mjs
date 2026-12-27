@@ -8,8 +8,8 @@
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { CREDENTIAL_GROUPS, CREDENTIAL_REFS } from '../src/client/credential-groups.js'
-import { en, zh } from '../src/client/locales.js'
+import { CREDENTIAL_GROUPS, CREDENTIAL_REFS } from '../src/client/credential-groups.ts'
+import { en, zh } from '../src/client/locales.ts'
 
 /** The grammar `credentials.set` accepts. */
 const REF_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/

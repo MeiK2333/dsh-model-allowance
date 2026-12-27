@@ -8,15 +8,14 @@
   "files": {
     "ignoreUnknown": false,
     "includes": [
-      "index.js",
-      "lib/**/*.js",
-      "src/**/*.js",
+      "src/**/*.ts",
+      "types/**/*.d.ts",
       "tools/fixture-fetch.mjs",
       "tools/verify-*.mjs",
       "tools/verify-all.mjs",
-      "tools/build-client.mjs",
+      "tools/build.mjs",
       "test/**/*.mjs",
-      "!client.js"
+      "!dist"
     ]
   },
   "formatter": {

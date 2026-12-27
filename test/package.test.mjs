@@ -7,7 +7,7 @@
  * list that omits a runtime module, or a client declaration without a bundle.
  */
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -18,8 +18,11 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 test('the package declares a loadable Host and client half', () => {
   assert.equal(pkg.type, 'module')
-  assert.equal(pkg.exports['.'], './index.js')
-  assert.equal(pkg.exports['./client'], './client.js')
+  const mainExport = pkg.exports['.']
+  assert.equal(mainExport, './dist/host/index.js')
+  assert.equal(pkg.exports['./client'], './dist/client.js')
+  assert.ok(existsSync(join(root, 'dist', 'host', 'index.js')))
+  assert.ok(existsSync(join(root, 'dist', 'client.js')))
   assert.equal(pkg.dsh.client.platform, 'web')
   assert.equal(pkg.dsh.client.immediately, true)
   assert.ok(pkg.dsh.bundle.patch)
@@ -27,11 +30,8 @@ test('the package declares a loadable Host and client half', () => {
 
 test('the published file list carries every runtime module and resource', () => {
   const files = pkg.files
-  assert.ok(files.includes('index.js'))
-  assert.ok(files.includes('client.js'))
+  assert.ok(files.includes('dist/'))
   assert.ok(files.includes('cordis.patch.yml'))
-  assert.ok(files.includes('lib/*.js'))
-  assert.ok(files.includes('lib/providers/*.js'))
   assert.ok(files.includes('locale/*.json'))
   assert.ok(files.includes('icon.svg'))
 })

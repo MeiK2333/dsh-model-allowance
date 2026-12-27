@@ -11,7 +11,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const clientPath = path.join(here, '..', 'src', 'client', 'icons.js')
+const clientPath = path.join(here, '..', 'src', 'client', 'icons.ts')
 const write = process.argv.includes('--write')
 
 const UA =
@@ -44,13 +44,13 @@ source = replaceConstant(source, 'DEEPSEEK_PATH', deepseekD)
 source = replaceConstant(source, 'MINIMAX_PATH', minimaxD)
 
 if (!write) {
-  console.log('dry run: pass --write to update src/client/icons.js')
+  console.log('dry run: pass --write to update src/client/icons.ts')
   console.log(`deepseek path ${deepseekD.length} chars, subpaths ${(deepseekD.match(/[Mm]/g) ?? []).length}`)
   console.log(`minimax path ${minimaxD.length} chars, subpaths ${(minimaxD.match(/[Mm]/g) ?? []).length}`)
   process.exit(0)
 }
 
 fs.writeFileSync(clientPath, source)
-console.log('updated src/client/icons.js; run `npm run build` to regenerate client.js')
+console.log('updated src/client/icons.ts; run `npm run build` to regenerate dist/client.js')
 console.log(`deepseek path ${deepseekD.length} chars, subpaths ${(deepseekD.match(/[Mm]/g) ?? []).length}`)
 console.log(`minimax path ${minimaxD.length} chars, subpaths ${(minimaxD.match(/[Mm]/g) ?? []).length}`)

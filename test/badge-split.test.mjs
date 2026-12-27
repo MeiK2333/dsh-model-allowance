@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-const { entryCovers } = await import('../src/client/hooks/use-provider-directory.js')
-const { splitStrip } = await import('../src/client/components/provider-strip.js')
+const { entryCovers } = await import('../src/client/hooks/use-provider-directory.ts')
+const { splitStrip } = await import('../src/client/components/provider-strip.ts')
 
 test('entryCovers answers for a route and its aliases', () => {
   const entry = { route: 'deepseek', aliases: ['deepseek-official'] }
@@ -70,7 +70,7 @@ test('the row never empties, however narrow the strip is', () => {
 })
 
 test('the badge module still exports the names the tests and host read', async () => {
-  const badge = await import('../src/client/badge.js')
+  const badge = await import('../src/client/badge.ts')
   assert.equal(typeof badge.statusDisplayState, 'function')
   assert.equal(typeof badge.entryCovers, 'function')
   assert.equal(typeof badge.BalanceBadge, 'function')
