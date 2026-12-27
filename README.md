@@ -79,7 +79,7 @@ updating means removing the old version first, then installing the new tag.
 
 ## Compatibility
 
-DeepSeek Harness `>=0.2.1-rc.5 <0.4.0` (including `0.3.0-rc.1`).
+DeepSeek Harness `>=0.2.1-rc.5 <0.5.0` (including `0.3.0-rc.1` and `0.4.0-rc.1`).
 
 ## Development
 

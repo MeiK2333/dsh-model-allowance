@@ -39,6 +39,25 @@ function modelOf(model) {
   return typeof model === 'string' && model !== '' ? model : undefined
 }
 
+/**
+ * The timer service of the running DSH release.
+ *
+ * DSH 0.4 moved the service from the `timer` key to `std:timer` and removed
+ * the old one, while 0.3 has never heard of the new one. This Cordis has no
+ * optional injection, so the service is deliberately not in `inject` — naming
+ * either key would leave the plugin pending on the other release. `ctx.get()`
+ * reads a service without an injection requirement and answers `undefined`
+ * for a name the release does not provide, so one lookup serves both.
+ *
+ * @param {import('@deepseek-ai/cordis').Context} ctx Owning context.
+ * @returns {{ interval: (callback: () => void, delay: number) => unknown } | undefined}
+ *   The service, when the release has one.
+ */
+function resolveTimer(ctx) {
+  if (typeof ctx.get !== 'function') return undefined
+  return ctx.get('std:timer') ?? ctx.get('timer')
+}
+
 /** How long a successful live promotions read is reused: offers change rarely. */
 const PROMOTIONS_TTL_MS = 60 * 60 * 1000
 
@@ -62,8 +81,10 @@ const PROMOTIONS_FAILURE_TTL_MS = 5 * 60 * 1000
 class ModelAllowanceService extends Service {
   /**
    * Services this plugin depends on.
+   *
+   * The timer is resolved at activation instead; see `resolveTimer`.
    */
-  static inject = ['timer', 'credentials']
+  static inject = ['credentials']
 
   /**
    * @param {import('@deepseek-ai/cordis').Context} ownerContext Owning context.
@@ -416,11 +437,17 @@ class ModelAllowanceService extends Service {
     // A periodic sweep keeps a long-lived session's reading current. It skips
     // a reading the turn-end trigger just refreshed, so the two clocks cannot
     // spend two provider requests on the same number.
-    ctx.timer.interval(() => {
-      this.refreshAll({ minAgeMs: 10 * 1000 }).catch((error) => {
-        console.error('[model-allowance] periodic refresh failed', { error })
-      })
-    }, this.balance.ttlMs)
+    const timer = resolveTimer(ctx)
+    if (timer === undefined) {
+      // Turn-end refreshes still run; only the periodic sweep is lost.
+      console.warn('[model-allowance] no timer service; periodic refresh is off')
+    } else {
+      timer.interval(() => {
+        this.refreshAll({ minAgeMs: 10 * 1000 }).catch((error) => {
+          console.error('[model-allowance] periodic refresh failed', { error })
+        })
+      }, this.balance.ttlMs)
+    }
 
     if (this.config.debug === true) this.probe()
   }

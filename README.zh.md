@@ -68,7 +68,7 @@ Git 安装不受 Plugin Manager 的 **Update** 管理；更新时需要先移除
 
 ## 兼容性
 
-DeepSeek Harness `>=0.2.1-rc.5 <0.4.0`（含 `0.3.0-rc.1`）。
+DeepSeek Harness `>=0.2.1-rc.5 <0.5.0`（含 `0.3.0-rc.1`、`0.4.0-rc.1`）。
 
 ## 许可
 
