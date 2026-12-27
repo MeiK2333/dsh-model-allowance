@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-allowance",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "description": "Shows the current conversation model's provider balance or remaining allowance in the composer.",
   "license": "MIT",
@@ -70,7 +70,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",
     "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-typert-protocol": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "^0.4.0-rc.1",
     "@deepseek-ai/schemastery": "^3.20.0",
     "@types/node": "^26.6.6",
     "@types/react": "~19.3.3",

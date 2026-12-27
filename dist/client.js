@@ -1144,12 +1144,15 @@ async function getBalanceApi() {
   if (balanceNamespace) return balanceNamespace;
   return await balanceNamespaceReady;
 }
-function lookupBalanceNamespace(ctx) {
+function lookupRemote(ctx, name) {
   try {
-    return ctx.get?.("remote.balance");
+    return ctx.get?.(`remote:${name}`) ?? ctx.get?.(`remote.${name}`);
   } catch {
     return void 0;
   }
+}
+function lookupBalanceNamespace(ctx) {
+  return lookupRemote(ctx, "balance");
 }
 function setBalanceNamespace(value) {
   balanceNamespace = value;
@@ -1162,19 +1165,13 @@ function resetBalanceNamespace() {
   modelSupport = void 0;
 }
 function lookupSessionFace(ctx) {
-  try {
-    const face = ctx.get?.("remote.session");
-    if (face !== void 0) return face;
-  } catch {
-  }
+  const face = lookupRemote(ctx, "session");
+  if (face !== void 0) return face;
   return ctx.remote?.session;
 }
 function lookupCatalogReader(ctx) {
-  try {
-    const models = ctx.get?.("remote.models");
-    if (typeof models?.catalog === "function") return models;
-  } catch {
-  }
+  const models = lookupRemote(ctx, "models");
+  if (typeof models?.catalog === "function") return models;
   const session = lookupSessionFace(ctx);
   const modelCatalog = session?.modelCatalog;
   return typeof modelCatalog === "function" ? { catalog: () => modelCatalog.call(session) } : void 0;
@@ -2857,7 +2854,7 @@ function unwrap(response) {
   );
 }
 function CredentialsSection({ ctx, t }) {
-  const credentials = ctx.get?.("remote.credentials");
+  const credentials = lookupRemote(ctx, "credentials");
   const [infos, setInfos] = React7.useState(
     void 0
   );

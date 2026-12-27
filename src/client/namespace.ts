@@ -16,13 +16,24 @@ export async function getBalanceApi(): Promise<BalanceRemoteApi | null> {
   return await balanceNamespaceReady
 }
 
-/** Look the namespace up without requiring it to be injected. */
-export function lookupBalanceNamespace(ctx: ClientContext): BalanceRemoteApi | undefined {
+/**
+ * Look up a Remote namespace without requiring it to be injected.
+ *
+ * DSH 0.4 moved Remote namespace keys from `remote.<name>` to `remote:<name>`,
+ * while 0.2/0.3 still use the dot form. Checking the colon key first serves
+ * both releases cleanly.
+ */
+export function lookupRemote<T>(ctx: ClientContext, name: string): T | undefined {
   try {
-    return ctx.get?.('remote.balance') as BalanceRemoteApi | undefined
+    return (ctx.get?.(`remote:${name}`) ?? ctx.get?.(`remote.${name}`)) as T | undefined
   } catch {
     return undefined
   }
+}
+
+/** Look the namespace up without requiring it to be injected. */
+export function lookupBalanceNamespace(ctx: ClientContext): BalanceRemoteApi | undefined {
+  return lookupRemote<BalanceRemoteApi>(ctx, 'balance')
 }
 
 /** Publish the mounted namespace and release every waiting component. */
@@ -42,23 +53,15 @@ export function resetBalanceNamespace(): void {
 
 /** The Host's Session face, looked up without requiring it to be injected. */
 export function lookupSessionFace(ctx: ClientContext): SessionRemoteFace | undefined {
-  try {
-    const face = ctx.get?.('remote.session') as SessionRemoteFace | undefined
-    if (face !== undefined) return face
-  } catch {
-    // The property read below is the fallback.
-  }
+  const face = lookupRemote<SessionRemoteFace>(ctx, 'session')
+  if (face !== undefined) return face
   return ctx.remote?.session
 }
 
 /** The Host's model catalog reader, looked up without requiring an injection. */
 export function lookupCatalogReader(ctx: ClientContext): CatalogReader | undefined {
-  try {
-    const models = ctx.get?.('remote.models') as CatalogReader | undefined
-    if (typeof models?.catalog === 'function') return models
-  } catch {
-    // The Session face below is the fallback.
-  }
+  const models = lookupRemote<CatalogReader>(ctx, 'models')
+  if (typeof models?.catalog === 'function') return models
   const session = lookupSessionFace(ctx)
   const modelCatalog = session?.modelCatalog
   return typeof modelCatalog === 'function'

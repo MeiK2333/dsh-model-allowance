@@ -12,7 +12,7 @@ import {
   type CredentialGroup,
 } from './credential-groups.ts'
 import { activeLanguage } from './locales.ts'
-import { getBalanceApi } from './namespace.ts'
+import { getBalanceApi, lookupRemote } from './namespace.ts'
 import type { ClientContext, CredentialsRemoteApi, RemoteResult, Translator } from './types.ts'
 
 const STYLES = [
@@ -126,7 +126,7 @@ export interface CredentialsSectionProps {
 
 /** The settings section: one credential card per group. */
 export function CredentialsSection({ ctx, t }: CredentialsSectionProps): React.ReactNode {
-  const credentials = ctx.get?.('remote.credentials') as CredentialsRemoteApi | undefined
+  const credentials = lookupRemote<CredentialsRemoteApi>(ctx, 'credentials')
   const [infos, setInfos] = React.useState<Record<string, CredentialStatusInfo> | undefined>(
     undefined,
   )

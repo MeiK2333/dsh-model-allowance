@@ -148,7 +148,7 @@ const ctx = {
   },
   // The inject-free lookup the component uses to reach the namespace.
   get: (key) =>
-    key === 'remote.balance'
+    key === 'remote:balance'
       ? {
           balance: async () => ({
             ok: true,
@@ -462,7 +462,7 @@ const streamCtx = {
     },
   },
   get: (key) =>
-    key === 'remote.balance'
+    key === 'remote:balance'
       ? {
           balance: async () => ({ ok: false, error: { message: 'unary should not run' } }),
           refresh: async () => ({ ok: true, value: {} }),
@@ -621,7 +621,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
       $stream: undefined,
     },
     get: (key) =>
-      key === 'remote.balance'
+      key === 'remote:balance'
         ? {
             balance: async (route) => {
               readRoutes.push(route)
@@ -1049,7 +1049,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
     locale: ctx.locale,
     remote: { $mount: async () => () => {}, $stream: undefined },
     get: (key) =>
-      key === 'remote.balance'
+      key === 'remote:balance'
         ? {
             balance: async (route) => readLetter(route),
             refresh: async (route) => readLetter(route),
@@ -1143,7 +1143,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
     locale: ctx.locale,
     remote: { $mount: async () => () => {}, $stream: undefined },
     get: (key) =>
-      key === 'remote.balance'
+      key === 'remote:balance'
         ? {
             balance: async (route) => readPriceless(route),
             refresh: async (route) => readPriceless(route),
@@ -1151,7 +1151,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
             status: async (route) => ({ ok: true, value: { provider: route, state: 'unknown' } }),
             defaultProvider: async () => ({ ok: true, value: { provider: 'deepseek-account' } }),
           }
-        : key === 'remote.session'
+        : key === 'remote:session'
           ? {
               selectModel: async (request) => {
                 switched.push(request)
@@ -1313,7 +1313,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
     locale: ctx.locale,
     remote: { $mount: async () => () => {}, $stream: undefined },
     get: (key) =>
-      key === 'remote.balance'
+      key === 'remote:balance'
         ? {
             balance: async (route) => readPlan(route),
             refresh: async (route) => readPlan(route),
@@ -1391,7 +1391,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
     locale: ctx.locale,
     remote: { $mount: async () => () => {}, $stream: undefined },
     get: (key) =>
-      key === 'remote.balance'
+      key === 'remote:balance'
         ? {
             balance: async (route) => ({
               ok: true,
@@ -1525,7 +1525,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
     locale: ctx.locale,
     remote: { $mount: async () => () => {}, $stream: undefined },
     get: (key) =>
-      key === 'remote.balance'
+      key === 'remote:balance'
         ? {
             balance: async (route) => ({
               ok: true,
@@ -1553,7 +1553,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
             }),
             defaultProvider: async () => ({ ok: true, value: { provider: 'zai' } }),
           }
-        : key === 'remote.session'
+        : key === 'remote:session'
           ? {
               selectModel: async () => ({ ok: true }),
               modelCatalog: async () => ({
@@ -1726,7 +1726,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
     locale: ctx.locale,
     remote: { $mount: async () => () => {}, $stream: undefined },
     get: (key) =>
-      key === 'remote.balance'
+      key === 'remote:balance'
         ? {
             balance: async (route) => ({
               ok: true,
@@ -1748,7 +1748,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
             }),
             defaultProvider: async () => ({ ok: true, value: { provider: 'qwen-token-plan-cn' } }),
           }
-        : key === 'remote.session'
+        : key === 'remote:session'
           ? {
               selectModel: async () => ({ ok: true }),
               modelCatalog: async () => ({
@@ -1876,7 +1876,7 @@ if (!streamed.includes('剩余 82%')) throw new Error('stream reading did not re
   // The slot registration closes over the apply-scope ctx, so the credential
   // namespace is offered by swapping the ctx's own lookup for this scenario.
   const realGet = ctx.get
-  ctx.get = (key) => (key === 'remote.credentials' ? credentialsApi : realGet(key))
+  ctx.get = (key) => (key === 'remote:credentials' ? credentialsApi : realGet(key))
   const renderSection = () => {
     hookCursor = 0
     return render(sectionEntry.Component({ ctx: sectionCtx }))
