@@ -14,10 +14,6 @@
 
 打开输入框旁的卡片，即可查看当前模型及其余额或剩余额度。点击控制台链接旁的按钮即可切换模型。
 
-使用 **OpenAI Codex** 时，插件会复用你在 DSH 中的登录信息，显示各用量周期的剩余额度和重置时间。
-从 v2.1.0 起，卡片还会显示 [OpenAI 全站服务状态](https://status.openai.com/)（并非仅限 Codex），
-控制台链接可直达 [ChatGPT 用量概览](https://chatgpt.com/settings/usage?tab=overview)。
-
 ## 配置凭据
 
 打开 **设置 → Model Allowance**，即可录入余额查询所需的厂商凭据（例如千问

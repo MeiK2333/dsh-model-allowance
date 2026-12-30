@@ -18,11 +18,6 @@ are read live from its public model catalog, no credential needed.
 Open the card next to the input box to check your current model and remaining
 balance or quota. Use the button next to the console link to switch models.
 
-For **OpenAI Codex**, the card uses your existing DSH sign-in to show the
-remaining quota and reset time for each usage window. Since v2.1.0, it also
-shows [OpenAI’s overall service status](https://status.openai.com/), not just
-Codex availability. The console link opens the [ChatGPT usage overview](https://chatgpt.com/settings/usage?tab=overview).
-
 ## Configure credentials
 
 Open **Settings → Model Allowance** to store the vendor credentials the
