@@ -113,6 +113,17 @@ const cases = [
     expect: { state: 'maintenance', summary: 'Scheduled maintenance' },
   },
   {
+    name: 'openai-codex: OpenAI status and incident summary',
+    route: 'openai-codex',
+    contentType: 'application/json',
+    body: statuspage('minor', 'Elevated error rates'),
+    expect: {
+      state: 'degraded',
+      summary: 'Elevated error rates',
+      url: 'https://status.openai.com/',
+    },
+  },
+  {
     name: 'opencode: degraded names the affected services',
     route: 'opencode-go',
     contentType: 'application/json',

@@ -14,13 +14,21 @@ import {
   KIND_QUOTA,
   type ProviderAdapter,
   parseAmount,
+  type StatusSource,
 } from './shared.ts'
+import { statuspageView } from './status.ts'
 
 /** The official Codex usage endpoint (same one the Codex CLI polls). */
 const USAGE_ENDPOINT = 'https://chatgpt.com/backend-api/wham/usage'
 
 /** Subscription side, where the plan itself lives — not the API billing console. */
-const CONSOLE = 'https://chatgpt.com/'
+const CONSOLE = 'https://chatgpt.com/settings/usage?tab=overview'
+
+const STATUS: StatusSource = Object.freeze({
+  endpoint: 'https://status.openai.com/api/v2/status.json',
+  url: 'https://status.openai.com/',
+  parse: statuspageView,
+})
 
 /** pi-ai owns the Codex OAuth grant under this credential scope. */
 const CREDENTIAL_SCOPE = 'llm-pi-ai'
@@ -223,6 +231,7 @@ export const openaiCodexAdapters: readonly ProviderAdapter[] = [
     routes: ['openai-codex'],
     kind: KIND_QUOTA,
     consoleUrl: CONSOLE,
+    status: STATUS,
     display: {
       name: { zh: 'OpenAI Codex', en: 'OpenAI Codex' },
       mark: { icon: 'openai', color: '#10A37F' },
