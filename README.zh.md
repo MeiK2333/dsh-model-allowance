@@ -2,10 +2,7 @@
 
 [English](README.md)
 
-显示当前会话所用模型对应厂商的余额或剩余额度。
-
-卡片同时负责切换：控制台链接旁边的按钮会列出该厂商的模型，选中哪一个，
-会话就切到哪一个。
+在 DeepSeek Harness 会话中直接查看余额或剩余额度、切换模型。部分厂商还支持查看服务状态。
 
 正在生效的用量活动会在列表里对应模型旁标出一枚小倍率徽章；鼠标移到徽章上
 即可读到厂商的一句话说明。活动只在生效时段内展示——夜间优惠只在夜间出现。
@@ -15,7 +12,11 @@
 
 ![使用演示](docs/screenshots/demo.gif)
 
-卡片显示厂商的余额或剩余额度，以及当前会话所用的模型，位于输入框旁。
+打开输入框旁的卡片，即可查看当前模型及其余额或剩余额度。点击控制台链接旁的按钮即可切换模型。
+
+使用 **OpenAI Codex** 时，插件会复用你在 DSH 中的登录信息，显示各用量周期的剩余额度和重置时间。
+从 v2.1.0 起，卡片还会显示 [OpenAI 全站服务状态](https://status.openai.com/)（并非仅限 Codex），
+控制台链接可直达 [ChatGPT 用量概览](https://chatgpt.com/settings/usage?tab=overview)。
 
 ## 配置凭据
 
@@ -29,6 +30,7 @@ Token Plan 用量查询用的阿里云 AccessKey ID/Secret）。可测试的凭�
 ## 支持
 
 - DeepSeek
+- OpenAI Codex（ChatGPT 订阅）
 - MiniMax Coding Plan
 - 智谱 Coding Plan
 - Kimi for Coding
@@ -36,10 +38,7 @@ Token Plan 用量查询用的阿里云 AccessKey ID/Secret）。可测试的凭�
 - Xiaomi MiMo（按量付费余额与 Token Plan）
 - 千问 Token Plan（国内个人版；需在 **设置 → Model Allowance** 配置阿里云 AccessKey）
 
-### 不支持
-
-以下厂商没有余额接口，但只要本地配置了它们，它们依然会出现在卡片里：
-面板会提示“目前无余额接口”，模型列表照常可以切换。
+已配置的厂商如果没有余额接口，卡片会提示无法查询余额，但仍可切换模型。
 
 ## 安装
 
@@ -49,10 +48,9 @@ Token Plan 用量查询用的阿里云 AccessKey ID/Secret）。可测试的凭�
 2. 点击 **Install（安装）**，填入：
 
    ```
-    dsh-model-allowance@2.0.1
+   dsh-model-allowance@2.1.0
    ```
 
-   在 v2.1.0 发布到 npm 之前，请使用下方的 GitHub 标签安装该版本。
 3. 确认安装。如果 DSH 提示需要重启，重启 DSH；否则刷新页面即可。
 
 通过 npm 安装的版本可以在 Plugin Manager 中使用 **Update** 更新。

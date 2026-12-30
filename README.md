@@ -2,11 +2,8 @@
 
 [中文](README.zh.md)
 
-Shows the balance or remaining allowance of the provider behind the current
-conversation model.
-
-The card also switches the session: the button next to the console link
-lists the provider's models and moves the conversation to the one you pick.
+Check your balance or remaining quota, see provider status where available,
+and switch models without leaving the DeepSeek Harness conversation.
 
 A model covered by a running usage promotion carries a small multiplier
 badge in that list; hovering the badge reads the vendor's one-line
@@ -18,8 +15,13 @@ are read live from its public model catalog, no credential needed.
 
 ![Usage demo](docs/screenshots/demo.gif)
 
-The card shows the provider's remaining balance or allowance and the model
-of the current conversation, next to the input box.
+Open the card next to the input box to check your current model and remaining
+balance or quota. Use the button next to the console link to switch models.
+
+For **OpenAI Codex**, the card uses your existing DSH sign-in to show the
+remaining quota and reset time for each usage window. Since v2.1.0, it also
+shows [OpenAI’s overall service status](https://status.openai.com/), not just
+Codex availability. The console link opens the [ChatGPT usage overview](https://chatgpt.com/settings/usage?tab=overview).
 
 ## Configure credentials
 
@@ -36,6 +38,7 @@ the AccessKey pair.
 ## Supported
 
 - DeepSeek
+- OpenAI Codex (ChatGPT subscription)
 - MiniMax Coding Plan
 - Zhipu Coding Plan
 - Kimi for Coding
@@ -44,11 +47,8 @@ the AccessKey pair.
 - Qwen Token Plan (CN personal plan; needs the Alibaba Cloud AccessKey pair
   from **Settings → Model Allowance**)
 
-### Not supported
-
-These vendors publish no balance API. As long as they are configured here,
-they still appear in the card: the panel says there is no balance API, and
-their models stay switchable.
+For configured providers without a balance API, you can still switch models
+from the card even though no balance is shown.
 
 ## Installation
 
@@ -58,10 +58,9 @@ their models stay switchable.
 2. Choose **Install** and enter:
 
    ```
-    dsh-model-allowance@2.0.1
+   dsh-model-allowance@2.1.0
    ```
 
-   For v2.1.0, use the GitHub tag below until it is published on npm.
 3. Confirm the installation. If DSH reports **restart required**, restart
    DSH; otherwise refresh the page.
 
