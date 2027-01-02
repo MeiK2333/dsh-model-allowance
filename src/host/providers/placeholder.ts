@@ -267,14 +267,6 @@ const PLACEHOLDER_SPECS: readonly PlaceholderSpec[] = [
     icon: 'vercel',
     consoleUrl: 'https://vercel.com/dashboard',
   },
-  {
-    id: 'xai',
-    routes: ['xai'],
-    name: { zh: 'xAI (Grok)', en: 'xAI (Grok)' },
-    color: '#000000',
-    icon: 'xai',
-    consoleUrl: 'https://console.x.ai/',
-  },
 ]
 
 /** All placeholder adapters, in display order. */

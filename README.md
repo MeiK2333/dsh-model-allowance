@@ -34,6 +34,8 @@ the AccessKey pair.
 
 - DeepSeek
 - OpenAI Codex (ChatGPT subscription)
+- xAI (Grok; the included weekly/monthly pool via a SuperGrok / X subscription
+  sign-in in DSH — an API key cannot query it)
 - MiniMax Coding Plan
 - Zhipu Coding Plan
 - Kimi for Coding
@@ -53,7 +55,7 @@ from the card even though no balance is shown.
 2. Choose **Install** and enter:
 
    ```
-   dsh-model-allowance@2.1.0
+   dsh-model-allowance@2.2.0
    ```
 
 3. Confirm the installation. If DSH reports **restart required**, restart
@@ -64,7 +66,7 @@ The npm installation is eligible for the Plugin Manager's **Update** action.
 ### Install from GitHub
 
 ```
-git+https://github.com/MeiK2333/dsh-model-allowance.git#v2.1.0
+git+https://github.com/MeiK2333/dsh-model-allowance.git#v2.2.0
 ```
 
 Git installations are not covered by the Plugin Manager's **Update** action;

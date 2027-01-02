@@ -27,6 +27,7 @@ Token Plan 用量查询用的阿里云 AccessKey ID/Secret）。可测试的凭�
 
 - DeepSeek
 - OpenAI Codex（ChatGPT 订阅）
+- xAI（Grok；通过 DSH 的 SuperGrok / X 订阅登录查看周/月额度池；API Key 无法查询）
 - MiniMax Coding Plan
 - 智谱 Coding Plan
 - Kimi for Coding
@@ -44,7 +45,7 @@ Token Plan 用量查询用的阿里云 AccessKey ID/Secret）。可测试的凭�
 2. 点击 **Install（安装）**，填入：
 
    ```
-   dsh-model-allowance@2.1.0
+   dsh-model-allowance@2.2.0
    ```
 
 3. 确认安装。如果 DSH 提示需要重启，重启 DSH；否则刷新页面即可。
@@ -54,7 +55,7 @@ Token Plan 用量查询用的阿里云 AccessKey ID/Secret）。可测试的凭�
 ### 从 GitHub 安装
 
 ```
-git+https://github.com/MeiK2333/dsh-model-allowance.git#v2.1.0
+git+https://github.com/MeiK2333/dsh-model-allowance.git#v2.2.0
 ```
 
 Git 安装不受 Plugin Manager 的 **Update** 管理；更新时需要先移除旧版本，

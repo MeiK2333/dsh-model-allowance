@@ -20,6 +20,7 @@ const t = (key, params = {}) => {
     'detail.title': '厂商余额',
     'detail.provider': '厂商',
     'detail.amount': '余额',
+    'detail.loading': '正在加载…',
     'detail.refresh': '刷新',
     'detail.refreshing': '刷新中…',
     'badge.unsupportedWithName': '{name} 暂不支持余额查询',
@@ -105,6 +106,46 @@ test('the panel renders an amount reading as a labelled row', () => {
   assert.match(html, /余额/)
   assert.match(html, /¥46\.71/)
   assert.match(html, /厂商/)
+})
+
+test('the panel says it is loading while no reading has arrived', () => {
+  const html = renderToStaticMarkup(
+    h(BalancePanel, {
+      t,
+      now: 0,
+      view: null,
+      activeProvider: 'deepseek',
+      available: [],
+      schedule: null,
+      currentStatus: null,
+      serviceState: 'loading',
+      refresh: async () => {},
+      refreshing: false,
+      canSwitch: false,
+      inUse: true,
+      switchLabel: '切换',
+      selectedEffort: undefined,
+      setPicked: () => {},
+      nameOf: (route) => route,
+      markFor: () => ({ color: '#4d6bfe' }),
+      catalog: {
+        modelMenuOpen: false,
+        modelWrapRef: { current: null },
+        shownModelList: [],
+        shownModelListState: 'idle',
+        modelError: null,
+        currentModel: undefined,
+        switchingModel: null,
+        hoverModel: null,
+        showEffortFlyout: () => {},
+        scheduleEffortFlyoutClose: () => {},
+        keepEffortFlyout: () => {},
+        toggleModelMenu: () => {},
+        switchToModel: async () => {},
+      },
+    }),
+  )
+  assert.match(html, /正在加载…/)
 })
 
 test('an unsupported view without a consoleUrl renders no link and keeps the text', () => {

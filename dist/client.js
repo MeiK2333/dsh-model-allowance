@@ -289,6 +289,7 @@ var XIAOMI_PATHS = [
   "M87.3607 15.9993C87.0234 15.9993 86.6998 15.8655 86.4611 15.6272C86.2223 15.389 86.0878 15.0657 86.0871 14.7284V4.67881L81.4654 9.45281C81.2304 9.69657 80.9081 9.83697 80.5695 9.84312C80.231 9.84928 79.9038 9.72069 79.6601 9.48563C79.4163 9.25058 79.2759 8.92832 79.2697 8.58976C79.2667 8.42211 79.2967 8.25551 79.358 8.09947C79.4194 7.94342 79.5108 7.80098 79.6272 7.68028L86.4469 0.661082C86.6229 0.478921 86.8494 0.35354 87.0973 0.301033C87.3451 0.248526 87.603 0.271291 87.8378 0.366403C88.0727 0.461516 88.2737 0.624637 88.4151 0.834827C88.5566 1.04502 88.632 1.29268 88.6317 1.54603V14.7284C88.6317 15.0655 88.4978 15.3887 88.2594 15.6271C88.021 15.8654 87.6978 15.9993 87.3607 15.9993Z",
   "M80.5514 9.82621C80.3824 9.82749 80.2149 9.79518 80.0584 9.73117C79.902 9.66716 79.7599 9.57272 79.6402 9.45332L72.8337 2.4315C72.599 2.18948 72.4701 1.86414 72.4752 1.52705C72.4804 1.18996 72.6193 0.868726 72.8613 0.634023C73.1033 0.399319 73.4287 0.270369 73.7658 0.27554C74.1028 0.280711 74.4241 0.419579 74.6588 0.661595L81.4653 7.66767C81.6389 7.84735 81.7558 8.07413 81.8015 8.31977C81.8472 8.56541 81.8196 8.81906 81.7222 9.04914C81.6248 9.27922 81.4618 9.47557 81.2537 9.61374C81.0455 9.75191 80.8013 9.8258 80.5514 9.82621Z"
 ];
+var XAI_PATH = "M21.742 21.75l-7.563-11.179 7.056-8.321h-2.456l-5.691 6.714-4.54-6.714H2.359l7.29 10.776L2.25 21.75h2.456l6.035-7.118 4.818 7.118h6.191-.008zM7.739 3.818L18.81 20.182h-2.447L5.29 3.818h2.447z";
 var ICON_GEOMETRY = {
   deepseek: { x: 1, y: 7, vbW: 48.35, vbH: 36.35, inkW: 48.35, inkH: 36.35 },
   minimax: { x: 0, y: 0, vbW: 37.023, vbH: 31.097, inkW: 37.023, inkH: 31.097 },
@@ -297,7 +298,8 @@ var ICON_GEOMETRY = {
   opencode: { x: 0, y: 0, vbW: 240, vbH: 300, inkW: 240, inkH: 300 },
   openai: { x: 0, y: 0, vbW: 24, vbH: 24, inkW: 24, inkH: 24 },
   qwen: { x: 0.4155, y: -0.048, vbW: 27.169, vbH: 28.0988, inkW: 27.169, inkH: 28.0988 },
-  xiaomi: { x: 72.475, y: 0.2734, vbW: 16.1567, vbH: 15.7259, inkW: 16.1567, inkH: 15.7259 }
+  xiaomi: { x: 72.475, y: 0.2734, vbW: 16.1567, vbH: 15.7259, inkW: 16.1567, inkH: 15.7259 },
+  xai: { x: 2.25, y: 2.25, vbW: 19.5, vbH: 19.5, inkW: 19.5, inkH: 19.5 }
 };
 function markOf(entry, route) {
   const color = typeof entry?.color === "string" && entry.color !== "" ? entry.color : "#6b7280";
@@ -399,6 +401,8 @@ function providerIcon(route, inkHeight, mark) {
     content = XIAOMI_PATHS.map(
       (d, index) => (0, import_react.createElement)("path", { key: `xiaomi-${String(index)}`, d, fill: "#1F2329" })
     );
+  } else if (mark.icon === "xai") {
+    content = [(0, import_react.createElement)("path", { key: "xai", d: XAI_PATH, fill: "currentColor" })];
   } else {
     content = [(0, import_react.createElement)("path", { key: "mark", d: DEEPSEEK_PATH, fill: "currentColor" })];
   }
@@ -434,6 +438,7 @@ var zh = {
   "detail.amount": "\u4F59\u989D",
   "detail.remaining": "\u5269\u4F59",
   "detail.total": "\u603B\u989D",
+  "detail.loading": "\u6B63\u5728\u52A0\u8F7D\u2026",
   "detail.updatedAt": "\u66F4\u65B0\u4E8E {time}",
   "detail.refresh": "\u5237\u65B0",
   "detail.refreshing": "\u5237\u65B0\u4E2D\u2026",
@@ -458,7 +463,7 @@ var zh = {
   "status.maintenance": "\u7EF4\u62A4\u4E2D",
   "status.loading": "\u72B6\u6001\u52A0\u8F7D\u4E2D\u2026",
   "status.unsupported": "\u672A\u63D0\u4F9B\u72B6\u6001\u670D\u52A1",
-  "status.unknown": "\u72B6\u6001\u672A\u77E5",
+  "status.unknown": "\u65E0\u6CD5\u83B7\u53D6",
   "schedule.peakTitle": "\u9AD8\u5CF0\u65F6\u6BB5",
   "schedule.offPeakTitle": "\u4F4E\u8C37\u65F6\u6BB5",
   "schedule.daysWeekdays": "\u5DE5\u4F5C\u65E5",
@@ -519,6 +524,7 @@ var en = {
   "detail.amount": "Balance",
   "detail.remaining": "Remaining",
   "detail.total": "Total",
+  "detail.loading": "Loading\u2026",
   "detail.updatedAt": "updated {time}",
   "detail.refresh": "Refresh",
   "detail.refreshing": "Refreshing\u2026",
@@ -543,7 +549,7 @@ var en = {
   "status.maintenance": "Maintenance",
   "status.loading": "Loading status\u2026",
   "status.unsupported": "No status service provided",
-  "status.unknown": "Status unknown",
+  "status.unknown": "Unavailable",
   "schedule.peakTitle": "Peak hours",
   "schedule.offPeakTitle": "Off-peak",
   "schedule.daysWeekdays": "Weekdays",
@@ -1441,6 +1447,7 @@ function BalancePanel({
       (0, import_react7.createElement)("span", null, t("detail.provider")),
       (0, import_react7.createElement)("span", null, nameOf(activeProvider))
     ),
+    view === null ? (0, import_react7.createElement)("div", { className: "dsh-model-allowance-reason" }, t("detail.loading")) : null,
     view?.kind === "amount" && typeof view.amount === "number" ? (0, import_react7.createElement)(
       "div",
       { className: "dsh-model-allowance-row" },

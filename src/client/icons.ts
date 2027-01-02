@@ -198,6 +198,9 @@ const XIAOMI_PATHS = [
   'M80.5514 9.82621C80.3824 9.82749 80.2149 9.79518 80.0584 9.73117C79.902 9.66716 79.7599 9.57272 79.6402 9.45332L72.8337 2.4315C72.599 2.18948 72.4701 1.86414 72.4752 1.52705C72.4804 1.18996 72.6193 0.868726 72.8613 0.634023C73.1033 0.399319 73.4287 0.270369 73.7658 0.27554C74.1028 0.280711 74.4241 0.419579 74.6588 0.661595L81.4653 7.66767C81.6389 7.84735 81.7558 8.07413 81.8015 8.31977C81.8472 8.56541 81.8196 8.81906 81.7222 9.04914C81.6248 9.27922 81.4618 9.47557 81.2537 9.61374C81.0455 9.75191 80.8013 9.8258 80.5514 9.82621Z',
 ] as const
 
+const XAI_PATH =
+  'M21.742 21.75l-7.563-11.179 7.056-8.321h-2.456l-5.691 6.714-4.54-6.714H2.359l7.29 10.776L2.25 21.75h2.456l6.035-7.118 4.818 7.118h6.191-.008zM7.739 3.818L18.81 20.182h-2.447L5.29 3.818h2.447z'
+
 interface IconGeometry {
   x: number
   y: number
@@ -216,6 +219,7 @@ const ICON_GEOMETRY: Readonly<Record<string, IconGeometry>> = {
   openai: { x: 0, y: 0, vbW: 24, vbH: 24, inkW: 24, inkH: 24 },
   qwen: { x: 0.4155, y: -0.048, vbW: 27.169, vbH: 28.0988, inkW: 27.169, inkH: 28.0988 },
   xiaomi: { x: 72.475, y: 0.2734, vbW: 16.1567, vbH: 15.7259, inkW: 16.1567, inkH: 15.7259 },
+  xai: { x: 2.25, y: 2.25, vbW: 19.5, vbH: 19.5, inkW: 19.5, inkH: 19.5 },
 }
 
 /** The mark for one route: its Host-declared artwork hint and brand colour. */
@@ -324,6 +328,8 @@ export function providerIcon(route: string, inkHeight: number, mark: ProviderMar
     content = XIAOMI_PATHS.map((d, index) =>
       h('path', { key: `xiaomi-${String(index)}`, d, fill: '#1F2329' }),
     )
+  } else if (mark.icon === 'xai') {
+    content = [h('path', { key: 'xai', d: XAI_PATH, fill: 'currentColor' })]
   } else {
     content = [h('path', { key: 'mark', d: DEEPSEEK_PATH, fill: 'currentColor' })]
   }

@@ -108,6 +108,9 @@ export function BalancePanel({
           h('span', null, t('detail.provider')),
           h('span', null, nameOf(activeProvider)),
         ),
+    view === null
+      ? h('div', { className: 'dsh-model-allowance-reason' }, t('detail.loading'))
+      : null,
     view?.kind === 'amount' && typeof view.amount === 'number'
       ? h(
           'div',

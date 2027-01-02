@@ -20,6 +20,7 @@ import {
   KIND_QUOTA,
   type ProviderAdapter,
 } from './shared.ts'
+import { xaiAdapters } from './xai.ts'
 import { xiaomiAdapters } from './xiaomi.ts'
 import { zaiAdapters } from './zai.ts'
 
@@ -34,6 +35,7 @@ export const PROVIDER_ADAPTERS: readonly ProviderAdapter[] = Object.freeze([
   ...xiaomiAdapters,
   ...qwenTokenPlanAdapters,
   ...openaiCodexAdapters,
+  ...xaiAdapters,
   // Placeholder adapters (unsupported status)
   ...placeholderAdapters,
 ])

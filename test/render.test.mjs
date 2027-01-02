@@ -100,12 +100,13 @@ test('the provider mark renders a whole-pixel svg', () => {
   assert.ok(Number.isInteger(height) && height % 2 === 0)
 })
 
-test('Kimi, OpenCode, Qwen, and Xiaomi use their official marks instead of a letter', () => {
+test('Kimi, OpenCode, Qwen, Xiaomi, and xAI use their official marks instead of a letter', () => {
   for (const [route, hint] of [
     ['kimi-coding', 'kimi'],
     ['opencode-go', 'opencode'],
     ['qwen-token-plan-cn', 'qwen'],
     ['xiaomi', 'xiaomi'],
+    ['xai', 'xai'],
   ]) {
     const html = renderToStaticMarkup(
       providerIcon(route, 14, markOf({ color: '#64748b', iconHint: hint }, route)),
@@ -170,8 +171,10 @@ test('the card distinguishes loading, no status source, and a failed status read
   const enT = (key) => en[key] ?? key
   assert.equal(statusLabel('loading', zhT), '状态加载中…')
   assert.equal(statusLabel('unsupported', zhT), '未提供状态服务')
+  assert.equal(statusLabel('unknown', zhT), '无法获取')
   assert.equal(statusLabel('loading', enT), 'Loading status…')
   assert.equal(statusLabel('unsupported', enT), 'No status service provided')
+  assert.equal(statusLabel('unknown', enT), 'Unavailable')
 })
 
 test('a directory entry answers for every id of its vendor', () => {

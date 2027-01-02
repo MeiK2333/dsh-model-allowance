@@ -149,6 +149,18 @@ const cases = [
     body: '{}',
     expect: { state: 'unknown', error: 'HTTP 500' },
   },
+  {
+    name: 'xai: the browser-facing status page refuses the server fetch',
+    route: 'xai',
+    contentType: 'text/html',
+    status: 403,
+    body: '<html>Forbidden</html>',
+    expect: {
+      state: 'unknown',
+      error: 'HTTP 403',
+      url: 'https://status.x.ai/api-chat',
+    },
+  },
 ]
 
 const results = []

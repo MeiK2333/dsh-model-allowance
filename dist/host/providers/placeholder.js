@@ -247,14 +247,6 @@ const PLACEHOLDER_SPECS = [
         icon: 'vercel',
         consoleUrl: 'https://vercel.com/dashboard',
     },
-    {
-        id: 'xai',
-        routes: ['xai'],
-        name: { zh: 'xAI (Grok)', en: 'xAI (Grok)' },
-        color: '#000000',
-        icon: 'xai',
-        consoleUrl: 'https://console.x.ai/',
-    },
 ];
 /** All placeholder adapters, in display order. */
 export const placeholderAdapters = Object.freeze(PLACEHOLDER_SPECS.map(placeholderAdapter));

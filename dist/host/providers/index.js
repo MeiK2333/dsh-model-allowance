@@ -13,6 +13,7 @@ import { opencodeGoAdapters } from './opencode-go.js';
 import { placeholderAdapters } from './placeholder.js';
 import { qwenTokenPlanAdapters } from './qwen-token-plan.js';
 import { KIND_AMOUNT, KIND_QUOTA, } from './shared.js';
+import { xaiAdapters } from './xai.js';
 import { xiaomiAdapters } from './xiaomi.js';
 import { zaiAdapters } from './zai.js';
 /** The registry of provider balance adapters, in switcher order. */
@@ -26,6 +27,7 @@ export const PROVIDER_ADAPTERS = Object.freeze([
     ...xiaomiAdapters,
     ...qwenTokenPlanAdapters,
     ...openaiCodexAdapters,
+    ...xaiAdapters,
     // Placeholder adapters (unsupported status)
     ...placeholderAdapters,
 ]);

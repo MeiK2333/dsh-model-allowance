@@ -46,8 +46,9 @@ const ctx = strictContext({
   credentials: {
     resolve: async (ref) =>
       credentials[ref] ? { value: credentials[ref], source: 'test' } : undefined,
-    // The Codex adapter reads the OAuth grant the host (pi-ai) stored, the
-    // same record shape the adapter documents, far enough out to read as live.
+    // The Codex and xAI adapters read the OAuth grants the host (pi-ai)
+    // stored, the same record shape the adapters document, far enough out to
+    // read as live.
     readRecord: async (key) =>
       key === 'llm-pi-ai/openai-codex'
         ? {
@@ -60,7 +61,17 @@ const ctx = strictContext({
               accountId: 'verify-account',
             },
           }
-        : undefined,
+        : key === 'llm-pi-ai/xai'
+          ? {
+              kind: 'grant',
+              payload: {
+                type: 'oauth',
+                access: 'verify-access',
+                refresh: 'verify-refresh',
+                expires: 4102444800000, // 2100-01-01
+              },
+            }
+          : undefined,
   },
   deepseekAccount: {
     async getBalance() {
@@ -161,6 +172,15 @@ const responses = {
         limit_window_seconds: 604800,
         reset_at: 1796909616,
       },
+    },
+  },
+  'https://cli-chat-proxy.grok.com/v1/billing?format=credits': {
+    config: {
+      currentPeriod: {
+        type: 'USAGE_PERIOD_TYPE_WEEKLY',
+        end: '2027-01-07T05:33:30.132+00:00',
+      },
+      creditUsagePercent: 11,
     },
   },
 }
